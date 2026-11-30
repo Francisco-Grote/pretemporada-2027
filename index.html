@@ -301,12 +301,13 @@ function drawHoy(){
  if(iso!==clampIso(TODAY))h+=`<p style="text-align:center;margin:-4px 0 12px"><button class="chip" data-today>Volver a hoy</button></p>`;
  h+=wellHTML(iso);
  if(td)h+=`<div class="banner"><b>DÍA DE TEST</b><span>${td.t}. Anotá los resultados abajo: quedan guardados en tu celu.</span></div>`;
- if(!s){h+=`<div class="libre"><b>Día libre</b>Descansá. Dormí bien y comé la proteína igual.</div>`}
+ if(!s){h+=`<div class="libre"><b>Día libre</b>Descansá. Dormí bien y comé la proteína igual.</div>`+watchHTML(iso,null,w)}
  else if(s.viaje){h+=`<div class="libre"><b>Viaje</b>${iso<"2027-01-01"?"Te vas a Río. Disfrutá.":"Volvés de Río. Mañana se retoma."}</div>`}
  else{
   let tot=s.ex.length,done=s.ex.filter((_,j)=>log[key(iso,j)]?.c).length;
   h+=`<div class="hero"><div class="k">${s.k==="gym"?"Gimnasio":s.k==="campo"?"Campo":"Correr"}</div><h2>${s.t}</h2><p>${s.p}</p><div class="meta"><div class="bar"><span style="width:${done/tot*100}%"></span></div><small>${done}/${tot}</small><input class="rpe" inputmode="numeric" placeholder="RPE 1-10" data-rpe="${iso}" value="${esc(log[iso+"#rpe"]?.kg||"")}" aria-label="RPE de la sesión"></div></div>`;
   if(td)h+=testHTML(td);
+  h+=watchHTML(iso,s,w);
   h+=s.ex.map((e,j)=>exHTML(e,j,iso,w)).join("");
   if(s.ex.some(e=>e[4])&&!LIFTS.some(([k])=>rm(k)))h+=`<p class="nt">Para ver los kilos de cada serie, cargá tus máximos en <button class="chip" data-v="aj">Máximos</button></p>`;
  }
@@ -321,7 +322,34 @@ function wellMsg(iso){const sl=num(log["S"+iso]),hr=num(log["H"+iso]),b=baseHR()
  if(!m.length&&(sl>0||hr>0))m.push("Todo en orden: entrená normal.");
  return m.join(" ")}
 function wellHTML(iso){
- return `<div class="card"><h3>¿Cómo amaneciste?</h3><p class="nt" style="margin:0 0 6px">Copiá los datos de tu reloj (app Mi Fitness): las horas de sueño y el pulso en reposo.</p><div class="sets"><label>Sueño (h)<input class="in" inputmode="decimal" data-sl="${iso}" value="${esc(log["S"+iso]||"")}" aria-label="Horas de sueño"></label><label>Pulso en reposo<input class="in" inputmode="numeric" data-hr="${iso}" value="${esc(log["H"+iso]||"")}" aria-label="Pulso en reposo"></label></div><p class="nt" id="wmsg" style="margin:8px 0 0">${wellMsg(iso)}</p></div>`}
+ return `<div class="card"><h3>¿Cómo amaneciste?</h3><p class="nt" style="margin:0 0 6px">${NATIVE?"Se completan solos desde tu reloj. Si falta algo, cargalo a mano.":"Copiá los datos de tu reloj (app Mi Fitness): las horas de sueño y el pulso en reposo."}</p><div class="sets"><label>Sueño (h)<input class="in" inputmode="decimal" data-sl="${iso}" value="${esc(log["S"+iso]||"")}" aria-label="Horas de sueño"></label><label>Pulso en reposo<input class="in" inputmode="numeric" data-hr="${iso}" value="${esc(log["H"+iso]||"")}" aria-label="Pulso en reposo"></label></div><p class="nt" id="wmsg" style="margin:8px 0 0">${wellMsg(iso)}</p>${hcHTML(iso)}</div>`}
+
+/* ---------- reloj: Health Connect (solo en la app de Android) ---------- */
+const CAP=window.Capacitor;const NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+const HB=NATIVE&&CAP.registerPlugin?CAP.registerPlugin("HealthBridge"):null;
+const hc={st:null,busy:false,msg:""};
+const XT={56:"Carrera",57:"Carrera en cinta",79:"Caminata",8:"Bici",9:"Bici fija",70:"Fuerza",81:"Pesas",36:"HIIT",0:"Entrenamiento"};
+const mmss=min=>{const t=Math.round(min*60),m=Math.floor(t/60),s2=t%60;return `${m}:${String(s2).padStart(2,"0")}`};
+async function hcStatus(){if(!HB)return;try{hc.st=await HB.status()}catch(e){hc.st={available:false,err:String(e&&e.message||e)}}}
+async function hcSync(dates,force){if(!HB||hc.busy)return;hc.busy=true;let n=0;
+ try{for(const iso of dates){const r=await HB.readDay({date:iso});
+  if(r.sleepMin!=null&&(force||!log["S"+iso]))log["S"+iso]=fmtN((r.sleepMin/60).toFixed(1));
+  if(r.restingHR!=null&&(force||!log["H"+iso]))log["H"+iso]=String(r.restingHR);
+  log["X"+iso]=(r.exercises||[]).map(x=>({t:x.title||XT[x.type]||"Entrenamiento",type:x.type,start:x.start,min:x.min,m:x.meters||0,hr:x.hrAvg||0,hm:x.hrMax||0}));n++}
+  hc.msg=`Sincronizado ${new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})}`}
+ catch(e){hc.msg="No pude leer el reloj: "+(e&&e.message||e)}
+ hc.busy=false;saveLog();return n}
+function hcHTML(iso){if(!NATIVE)return "";const S=hc.st;
+ if(!S)return `<p class="nt">Conectando con el reloj…</p>`;
+ if(!S.available)return `<p class="nt">Health Connect no está disponible en este celular${S.sdkStatus===2?": actualizalo desde Play Store":""}.</p>`;
+ if(!S.anyGranted)return `<p style="margin:8px 0 0"><button class="btn" data-hc="perm">Conectar con Mi Fitness</button></p><p class="nt">Te va a pedir permiso para leer sueño, pulso y entrenamientos. Solo lee: no escribe nada.</p>`;
+ return `<p style="margin:8px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn ghost" data-hc="sync">${hc.busy?"Sincronizando…":"Sincronizar reloj"}</button><span class="nt">${esc(hc.msg||"Datos del reloj vía Health Connect")}</span></p>`}
+function paceOf(x){return x.m>200?x.min/(x.m/1000):0}
+function watchHTML(iso,s,w){const X=log["X"+iso];if(!X||!X.length)return "";
+ const k=WEEKS[w].d[posOf(iso).i];const tgt=k==="resist"&&FONDO[w]?(FONDO[w].match(/(\d):(\d\d)\/km/)||null):null;
+ return `<div class="card"><h3>Lo que registró tu reloj</h3>${X.map(x=>{const p=paceOf(x);let cmp="";
+  if(tgt&&p){const tp=+tgt[1]+ +tgt[2]/60,d=p-tp;cmp=`<div class="nt">Objetivo ${tgt[1]}:${tgt[2]}/km · ${d<=0.05?"<b style=color:var(--acc)>cumplido</b>":"te faltaron "+Math.round(d*60)+" s por km"}</div>`}
+  return `<div class="meal"><b>${esc(x.t)}</b><p>${mmss(x.min)}${x.m?` · ${fmtN((x.m/1000).toFixed(2))} km`:""}${p?` · ${mmss(p)}/km`:""}${x.hr?` · FC ${Math.round(x.hr)} prom / ${Math.round(x.hm)} máx`:""}</p>${cmp}</div>`}).join("")}</div>`}
 /* ---------- GYM: plan ---------- */
 function drawPlan(){
  let c=`<div class="cal"><span></span>${["L","M","M","J","V","S","D"].map(x=>`<span class="hd">${x}</span>`).join("")}`;
@@ -356,6 +384,8 @@ function drawProg(){
  const rp=[];for(let w=0;w<NW;w++){let a=[];for(let i=0;i<7;i++){const x=num(log[isoOf(dayDate(w,i))+"#rpe"]?.kg);if(x>0)a.push(x)}if(a.length)rp.push([WEEKS[w].tab,a.reduce((p,q)=>p+q,0)/a.length])}
  const wk=[];for(let w=0;w<NW;w++){let a=[],b=[];for(let i=0;i<7;i++){const d=isoOf(dayDate(w,i)),x=num(log["S"+d]),y=num(log["H"+d]);if(x>0)a.push(x);if(y>0)b.push(y)}if(a.length||b.length)wk.push([WEEKS[w].tab,a.length?a.reduce((p,q)=>p+q,0)/a.length:0,b.length?b.reduce((p,q)=>p+q,0)/b.length:0])}
  if(wk.length)h+=`<div class="card"><h3>Sueño y pulso en reposo</h3><table><thead><tr><th>Semana</th><th>Sueño</th><th>Pulso</th></tr></thead><tbody>${wk.map(([t,a,b])=>`<tr><td>${t}</td><td>${a?fmtN(a.toFixed(1))+" h":"—"}</td><td>${b?Math.round(b)+" lpm":"—"}</td></tr>`).join("")}</tbody></table><p class="nt">Si el sueño baja de 7 h o el pulso sube varias semanas seguidas, estás acumulando cansancio.</p></div>`;
+ const runs=Object.entries(log).filter(([k])=>/^X20/.test(k)).flatMap(([k,a])=>(a||[]).filter(x=>x.m>500).map(x=>({iso:k.slice(1),...x}))).sort((a,b)=>a.iso<b.iso?-1:1);
+ if(runs.length)h+=`<div class="card"><h3>Corridas del reloj</h3><table><thead><tr><th>Día</th><th>Km</th><th>Ritmo</th><th>FC</th></tr></thead><tbody>${runs.map(x=>`<tr><td>${fromIso(x.iso).getDate()}/${fromIso(x.iso).getMonth()+1}</td><td>${fmtN((x.m/1000).toFixed(2))}</td><td>${mmss(paceOf(x))}</td><td>${x.hr?Math.round(x.hr):"—"}</td></tr>`).join("")}</tbody></table></div>`;
  if(rp.length)h+=`<div class="card"><h3>RPE promedio por semana</h3>${rp.map(([t,x])=>`<div class="lift"><div class="row"><span>${t}</span><i style="width:${x*10}%"></i><span style="text-align:right">${fmtN(x.toFixed(1))}</span></div></div>`).join("")}</div>`;
  const tr=TESTS.filter(([,, a,b])=>log["T"+a]||log["T"+b]);
  if(tr.length)h+=`<div class="card"><h3>Tests</h3><table><thead><tr><th>Test</th><th>Inicio</th><th>Final</th></tr></thead><tbody>${tr.map(([n,,a,b])=>`<tr><td>${n}</td><td>${esc(log["T"+a]||"—")}</td><td>${esc(log["T"+b]||"—")}</td></tr>`).join("")}</tbody></table></div>`;
@@ -434,6 +464,7 @@ document.addEventListener("click",e=>{
  const g=e.target.closest("[data-go]");if(g){st.date=clampIso(addDays(st.date,+g.dataset.go));draw();return}
  if(e.target.closest("[data-today]")){st.date=clampIso(TODAY);draw();return}
  const d=e.target.closest("[data-day]");if(d){st.date=d.dataset.day;st.view="hoy";saveUi();draw();scrollTo(0,0);return}
+ const hb=e.target.closest("[data-hc]");if(hb){(async()=>{if(hb.dataset.hc==="perm"){try{hc.st=await HB.requestPermissions()}catch(x){toast(String(x&&x.message||x))}if(hc.st&&hc.st.anyGranted){redrawKeep();await hcSync(lastDays(7),false)}}else{hc.busy=true;redrawKeep();hc.busy=false;await hcSync([st.date],true)}redrawKeep()})();return}
  const c=e.target.closest("[data-cnt]");if(c){const [k,n]=c.dataset.cnt.split("|"),o=log["N"+st.date]||{};o[k]=Math.max(0,(o[k]||0)+ +n);log["N"+st.date]=o;saveLog();redrawKeep();return}
  if(e.target.closest("[data-backup]")){const txt=JSON.stringify(log);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Respaldo copiado")).catch(()=>{$("restore").value=txt;$("restore").select();toast("Copiá el texto del cuadro")});return}
  if(e.target.closest("[data-restore]")){try{const o=JSON.parse($("restore").value);if(o&&typeof o==="object"){log=o;saveLog();toast("Respaldo recuperado");draw()}}catch(x){toast("Ese texto no es un respaldo válido")}return}
@@ -448,9 +479,12 @@ document.addEventListener("input",e=>{const t=e.target,ds=t.dataset;
  else if(ds.sl||ds.hr){if(ds.sl)log["S"+ds.sl]=t.value;else log["H"+ds.hr]=t.value;saveLog();const m=$("wmsg");if(m)m.textContent=wellMsg(ds.sl||ds.hr)}
 });
 document.addEventListener("focusout",e=>{if(e.target.dataset.w)redrawKeep()});
+const lastDays=n=>{const out=[],t=clampIso(TODAY);for(let i=0;i<n;i++){const d=addDays(t,-i);if(d>=FIRST)out.push(d)}return out};
 draw();
+if(NATIVE)(async()=>{await hcStatus();redrawKeep();if(hc.st&&hc.st.anyGranted){await hcSync(lastDays(7),false);redrawKeep()}})();
+document.addEventListener("visibilitychange",()=>{if(NATIVE&&!document.hidden&&hc.st&&hc.st.anyGranted)hcSync(lastDays(2),false).then(redrawKeep)});
 }
 </script>
-<script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<script>if("serviceWorker" in navigator&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
 </html>
