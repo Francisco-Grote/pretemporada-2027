@@ -464,7 +464,7 @@ document.addEventListener("click",e=>{
  const g=e.target.closest("[data-go]");if(g){st.date=clampIso(addDays(st.date,+g.dataset.go));draw();return}
  if(e.target.closest("[data-today]")){st.date=clampIso(TODAY);draw();return}
  const d=e.target.closest("[data-day]");if(d){st.date=d.dataset.day;st.view="hoy";saveUi();draw();scrollTo(0,0);return}
- const hb=e.target.closest("[data-hc]");if(hb){(async()=>{if(hb.dataset.hc==="perm"){try{hc.st=await HB.requestPermissions()}catch(x){toast(String(x&&x.message||x))}if(hc.st&&hc.st.anyGranted){redrawKeep();await hcSync(lastDays(7),false)}}else{hc.busy=true;redrawKeep();hc.busy=false;await hcSync([st.date],true)}redrawKeep()})();return}
+ const hb=e.target.closest("[data-hc]");if(hb){(async()=>{if(hb.dataset.hc==="perm"){try{hc.st=await HB.requestHealthPermissions()}catch(x){toast(String(x&&x.message||x))}if(hc.st&&hc.st.anyGranted){redrawKeep();await hcSync(lastDays(7),false)}}else{hc.busy=true;redrawKeep();hc.busy=false;await hcSync([st.date],true)}redrawKeep()})();return}
  const c=e.target.closest("[data-cnt]");if(c){const [k,n]=c.dataset.cnt.split("|"),o=log["N"+st.date]||{};o[k]=Math.max(0,(o[k]||0)+ +n);log["N"+st.date]=o;saveLog();redrawKeep();return}
  if(e.target.closest("[data-backup]")){const txt=JSON.stringify(log);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Respaldo copiado")).catch(()=>{$("restore").value=txt;$("restore").select();toast("Copiá el texto del cuadro")});return}
  if(e.target.closest("[data-restore]")){try{const o=JSON.parse($("restore").value);if(o&&typeof o==="object"){log=o;saveLog();toast("Respaldo recuperado");draw()}}catch(x){toast("Ese texto no es un respaldo válido")}return}

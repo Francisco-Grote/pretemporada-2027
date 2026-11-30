@@ -76,7 +76,7 @@ class HealthBridgePlugin : Plugin() {
     }
 
     @PluginMethod
-    fun requestPermissions(call: PluginCall) {
+    fun requestHealthPermissions(call: PluginCall) {
         if (sdkStatus() != HealthConnectClient.SDK_AVAILABLE) {
             call.reject("Health Connect no está disponible en este celular")
             return
