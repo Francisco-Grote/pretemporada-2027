@@ -331,8 +331,8 @@ const hc={st:null,busy:false,msg:""};
 const XT={56:"Carrera",57:"Carrera en cinta",79:"Caminata",8:"Bici",9:"Bici fija",70:"Fuerza",81:"Pesas",36:"HIIT",0:"Entrenamiento"};
 const mmss=min=>{const t=Math.round(min*60),m=Math.floor(t/60),s2=t%60;return `${m}:${String(s2).padStart(2,"0")}`};
 async function hcStatus(){if(!HB)return;try{hc.st=await HB.status()}catch(e){hc.st={available:false,err:String(e&&e.message||e)}}}
-async function hcSync(dates,force){if(!HB||hc.busy)return;hc.busy=true;let n=0;
- try{for(const iso of dates){const r=await HB.readDay({date:iso});
+async function hcSync(dates,force){if(!HB||hc.busy)return;hc.busy=true;let n=0;hc.last=[];
+ try{for(const iso of dates){const r=await HB.readDay({date:iso});hc.last.push(`${iso}: sueño ${r.sleepMin!=null?r.sleepMin+" min":"—"}, pulso ${r.restingHR??"—"}, entrenamientos ${(r.exercises||[]).length}`);
   if(r.sleepMin!=null&&(force||!log["S"+iso]))log["S"+iso]=fmtN((r.sleepMin/60).toFixed(1));
   if(r.restingHR!=null&&(force||!log["H"+iso]))log["H"+iso]=String(r.restingHR);
   log["X"+iso]=(r.exercises||[]).map(x=>({t:x.title||XT[x.type]||"Entrenamiento",type:x.type,start:x.start,min:x.min,m:x.meters||0,hr:x.hrAvg||0,hm:x.hrMax||0}));n++}
@@ -390,6 +390,7 @@ function drawProg(){
  if(rp.length)h+=`<div class="card"><h3>RPE promedio por semana</h3>${rp.map(([t,x])=>`<div class="lift"><div class="row"><span>${t}</span><i style="width:${x*10}%"></i><span style="text-align:right">${fmtN(x.toFixed(1))}</span></div></div>`).join("")}</div>`;
  const tr=TESTS.filter(([,, a,b])=>log["T"+a]||log["T"+b]);
  if(tr.length)h+=`<div class="card"><h3>Tests</h3><table><thead><tr><th>Test</th><th>Inicio</th><th>Final</th></tr></thead><tbody>${tr.map(([n,,a,b])=>`<tr><td>${n}</td><td>${esc(log["T"+a]||"—")}</td><td>${esc(log["T"+b]||"—")}</td></tr>`).join("")}</tbody></table></div>`;
+ if(NATIVE)h+=`<details><summary>Diagnóstico del reloj</summary><div class="dl"><div><b>Estado</b>${esc(JSON.stringify(hc.st||{}))}</div><div><b>Última lectura</b>${(hc.last||[]).map(esc).join("<br>")||"—"}</div><div><b>Mensaje</b>${esc(hc.msg||"—")}</div></div></details>`;
  $("view").innerHTML=h;
 }
 /* ---------- GYM: máximos y tests ---------- */
