@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f4d2f">
+<title>Pretemporada 2027</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a coach's training card in your pocket — direct, physical, no fluff.
+   IDEA: the laminated club training sheet turned into a phone app: chalk on pitch green.
+   PICTURE: today's session as the hero card, with per-set kilos, and a green calendar of the whole cycle.
+   COLOUR and TYPE: deep pitch green dominant, chalk white support, sharp red accent; Barlow Condensed + Inter.
+   LAYOUT: top bar with GYM / NUTRICIÓN switch, one view at a time, bottom tab bar like a native app. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f1,#0b1a12);--ink:light-dark(#10201a,#eef2ea);
+--pitch:light-dark(#0f4d2f,#0f3d26);--chalk:#f4f6ef;--muted:light-dark(#5a6b62,#9fb2a6);
+--card:light-dark(#ffffff,#122a1d);--line:light-dark(#dfe5dc,#21402f);--soft:light-dark(#e9efe6,#183424);
+--red:#e5383b;--run:light-dark(#2b7bb9,#5aa7e0);--field:#e9b949;--acc:light-dark(#0f4d2f,#9fd3b2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
+button{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:10;background:var(--pitch);color:var(--chalk);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top h1{font-size:24px}
+.seg{display:flex;background:rgba(255,255,255,.14);border-radius:22px;padding:3px}
+.seg button{border:0;background:none;color:var(--chalk);min-height:38px;padding:0 14px;border-radius:19px;font:800 16px "Barlow Condensed",sans-serif;letter-spacing:.02em;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--chalk);color:#0f3d26}
+.view{max-width:760px;margin:0 auto;padding:16px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{border:0;background:none;min-height:60px;display:grid;place-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;padding:6px 0}
+.nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-current=true]{color:var(--red)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.daybar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.daybar .ttl{flex:1;text-align:center}
+.daybar .ttl b{display:block;font:800 22px/1.1 "Barlow Condensed",sans-serif}
+.daybar .ttl small{color:var(--muted);font-size:13px}
+.ib{width:44px;height:44px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}
+.ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:20px;min-height:36px;padding:0 12px;font-size:14px;font-weight:600;cursor:pointer}
+.banner{background:var(--red);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.banner b{font:800 26px/1 "Barlow Condensed",sans-serif;display:block;letter-spacing:.02em}
+.banner span{font-size:14px;opacity:.95}
+.hero{background:var(--pitch);color:var(--chalk);border-radius:16px;padding:16px;margin-bottom:12px}
+.hero .k{font-size:13px;font-weight:600;opacity:.85}
+.hero h2{font-size:32px;margin:2px 0 6px}
+.hero p{margin:0;font-size:15px;opacity:.9}
+.hero .meta{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;flex:1;min-width:120px}
+.bar span{display:block;height:100%;background:var(--red);transition:width .3s}
+.rpe{width:96px;font:16px Inter,sans-serif;padding:8px;border-radius:10px;border:0;text-align:center;background:var(--chalk);color:#0f3d26}.rpe::placeholder{color:#5a6b62}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px 8px;margin-bottom:8px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 6px}
+.ex.ok{opacity:.6}.ex.ok .nm{text-decoration:line-through}
+.ck{width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+.ck input{width:24px;height:24px;accent-color:var(--red);cursor:pointer}
+.nm{font-weight:600;font-size:16px;line-height:1.25;padding-top:2px}
+.sr{font:800 20px/1.15 "Barlow Condensed",sans-serif;color:var(--acc)}
+.ld{font-size:14px;line-height:1.35;font-variant-numeric:tabular-nums;color:var(--muted)}.ld b{color:var(--red)}
+.nt{color:var(--muted);font-size:13.5px;line-height:1.4}
+.sets{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sets label{display:grid;gap:2px;font-size:11.5px;color:var(--muted);text-align:center}
+.in{width:68px;font:16px Inter,sans-serif;padding:8px 6px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
+.libre{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:28px 18px;text-align:center;color:var(--muted)}
+.libre b{display:block;font:800 28px "Barlow Condensed",sans-serif;color:var(--ink);margin-bottom:4px}
+.cal{display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr));gap:3px;background:var(--pitch);padding:10px;border-radius:16px;color:var(--chalk)}
+.cal .wl{font-size:11px;font-weight:600;opacity:.8;display:flex;align-items:center}
+.cal .hd{font-size:11px;text-align:center;opacity:.75}
+.d{border:0;border-radius:6px;padding:5px 1px;text-align:center;background:rgba(255,255,255,.1);color:inherit;font-size:11px;line-height:1.1;position:relative;min-height:40px;cursor:pointer}
+.d b{display:block;font:800 16px/1 "Barlow Condensed",sans-serif}
+.d.gym{background:var(--chalk);color:#0f3d26}.d.campo{background:var(--field);color:#2a1d00}.d.run{background:var(--run);color:#fff}
+.d.viaje{background:transparent;outline:1.5px dashed rgba(255,255,255,.55);outline-offset:-2px}
+.d.today{box-shadow:0 0 0 3px var(--red)}
+.d.test::before{content:"T";position:absolute;top:2px;left:3px;font:800 10px Inter,sans-serif;color:var(--red)}
+.d.done::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 18px;font-size:12.5px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c);border:1px solid var(--line)}
+h2.sec{font-size:28px;margin:22px 0 10px}
+.wk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.wk b{font:800 19px "Barlow Condensed",sans-serif}
+.wk p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+summary{padding:14px;font:800 19px "Barlow Condensed",sans-serif;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:600 22px Inter,sans-serif;color:var(--red)}
+details[open] summary::after{content:"–"}
+.dl{padding:0 14px 14px;display:grid;gap:10px;font-size:14.5px}
+.dl b{display:block;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+thead th{font:800 15px "Barlow Condensed",sans-serif;color:var(--muted)}
+.scroll{overflow-x:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.card h3{font-size:22px;margin-bottom:6px}
+.big{font:800 40px/1 "Barlow Condensed",sans-serif;color:var(--acc)}
+.lift{margin-bottom:12px}
+.lift .row{display:grid;grid-template-columns:62px minmax(0,1fr) 64px;align-items:center;gap:8px;font-size:13.5px;padding:3px 0}
+.lift .row i{display:block;height:10px;border-radius:5px;background:var(--red)}
+.btn{border:0;border-radius:22px;min-height:44px;padding:0 18px;font-weight:600;background:var(--pitch);color:var(--chalk);cursor:pointer}
+.btn.ghost{background:none;border:1.5px solid var(--line);color:var(--ink)}
+textarea{width:100%;min-height:90px;font:14px/1.4 ui-monospace,monospace;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.cnt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.cnt:last-child{border-bottom:0}
+.cnt .lbl b{display:block;font-size:15.5px}.cnt .lbl small{color:var(--muted);font-size:13px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);font-size:22px;font-weight:600;cursor:pointer}
+.step span{min-width:58px;text-align:center;font:800 20px "Barlow Condensed",sans-serif}
+.pips{display:flex;gap:3px;margin-top:5px}.pips i{width:12px;height:6px;border-radius:3px;background:var(--line)}.pips i.on{background:var(--red)}
+.meal{padding:10px 0;border-bottom:1px solid var(--line)}.meal:last-child{border-bottom:0}
+.meal b{font:800 18px "Barlow Condensed",sans-serif}.meal p{margin:2px 0 0;font-size:14.5px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px;background:var(--soft);color:var(--acc);margin-right:4px}
+.foods{display:grid;gap:4px;font-size:14.5px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.bar span,.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><h1>Pretemporada 2027</h1><div class="seg" role="group" aria-label="Sección"><button data-mode="gym" aria-pressed="true">GYM</button><button data-mode="nut" aria-pressed="false">NUTRICIÓN</button></div></header>
+<main class="view" id="view"></main>
+<nav class="nav" id="nav" aria-label="Vistas"></nav>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const START="2026-11-30";
+const pad=n=>String(n).padStart(2,"0");
+const isoOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dayDate=(w,i)=>{const d=new Date(START+"T12:00");d.setDate(d.getDate()+w*7+i);return d};
+const now=new Date(),TODAY=isoOf(now);
+const DN=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let log=store.get("pre27-log",{});
+
+/* Dosis por semana: índice 0 = semana 1 ... 7 = semana 8 (4 = Río) */
+const RES=["3 en reserva","2-3 en reserva","1-2 en reserva","1-2 en reserva","","1-2 en reserva, barra rápida","1-2 en reserva, barra rápida","1 en reserva, barra rápida","3-4 en reserva, mitad de series","2 en reserva, la barra vuela","3 en reserva, liviano"];
+const SQ=["3×8","4×8","4×6","4×6","","5×5","4×4","4×3","2×5","3×3","3×3"],RDL=["3×8","3×8","4×6","4×6","","4×5","3×5","3×5","2×6","2×5","2×5"],BUL=["3×8","3×8","3×8","3×8","","3×6","3×6","3×5","2×6","2×6","2×6"];
+const BEN=["3×8","4×8","4×6","4×6","","5×5","4×4","4×3","2×5","3×3","3×3"],ROW=["3×8","4×8","4×8","4×8","","4×6","4×6","4×5","2×6","3×5","3×6"],PP=["3×6","4×5","4×5","4×5","","4×4","4×3","4×3","2×4","4×3","3×3"];
+const CLE=["3×3 técnica","5×3","5×3","5×3","","5×2","5×2","5×2","3×2","5×2","4×2"],DOM=["3×máx −2","4×6-8","4×6-8","4×6-8","","4×5 con lastre","4×5 con lastre","4×4 con lastre","2×5","3×5 con lastre","3×5"];
+const FR=["3×8","3×8","3×6","3×6","","3×5","3×5","3×4","2×5","2×4","2×5"],HT=["3×10","4×8","4×8","4×8","","4×6","4×6","4×5","2×8","3×5","3×6"];
+const NOR=["2×4","2×5","3×5","3×6","","3×6","3×6","3×6","2×4","3×5","2×5"],COP=["2×20 s","3×20 s","3×25 s","3×25 s","","3×30 s","3×30 s","3×30 s","2×20 s","3×30 s","2×20 s"];
+const ACC=w=>(w===8||w===10)?"2×":"3×";
+const JMP=["Salto al cajón 3×3 + saltos en una pierna 2×3 c/pierna","Salto horizontal 4×3 + cajón 3×3 + saltos en una pierna 3×3 c/pierna","Salto horizontal 4×3 + bounds 3×20 m + saltos en una pierna 3×3 c/pierna","Salto horizontal 4×3 + bounds 4×20 m + saltos en una pierna 3×4 c/pierna","","Saltos en profundidad 3×3 + horizontal 3×3 + bounds 3×30 m","Saltos en profundidad 4×3 + horizontal 3×3 + bounds 4×30 m","Saltos en profundidad 4×3 + horizontal 3×3 + bounds 4×30 m","Salto al cajón 3×3","Saltos en profundidad 3×3 + saltos en una pierna 3×3 c/pierna","Salto horizontal 3×3 + profundidad 2×3"];
+const VMAX=["","4 vuelos","4 vuelos","5 vuelos","","5 vuelos","6 vuelos","6 vuelos","3 vuelos","5 vuelos","3 vuelos"];
+const RESIST=["3×15 m en subida","4×15 m","5×15 m","5×20 m","","5×20 m","4×20 m","4×20 m","2×15 m","3×20 m","3×15 m"];
+const BOUNDS=["","3×20 m","3×30 m","3×30 m","","4×30 m","4×30 m","4×30 m","2×20 m","3×30 m","2×30 m"];
+const COND=["","15-15 · 2×6 min","15-15 · 2×7 min","15-15 · 2×8 min","","Esfuerzos repetidos · 3×6","Esfuerzos repetidos · 4×6","Esfuerzos repetidos · 4×6","15-15 · 1×6 min","Esfuerzos repetidos · 4×8","Esfuerzos repetidos · 2×6"];
+const RV=["","","1×600 + 2×500 + 3×400 al 75%","1×600 + 2×500 + 3×400 al 75%","","1×500 + 2×400 + 3×300 al 80%","1×500 + 2×400 + 3×300 al 80%","1×500 + 2×400 + 3×300 al 80%","1×500 + 2×400 al 75%","2×500 + 3×400 al 85%",""];
+const I300=["","300 m a máxima (test) + 6×300 al 65%","10×300 al 65% · pausa 1:15","","","8×300 al 70% · pausa 1:30","7×300 al 75% · pausa 1:45","7×300 al 75% · pausa 1:45","4×300 al 70% · pausa 1:30","6×300 al 80% · pausa 2:00","300 m a máxima (test) + 3×300 al 85%"];
+const FONDO=["","8 km a 5:15/km (42 min)","8 km a 5:15/km (42 min)","8 km a 5:15/km (42 min)","","6 km a 5:00/km (30 min)","6 km a 5:00/km (30 min)","5 km a 4:45/km (23:45)","5 km suave","5 km a 4:45/km (23:45)","4 km a 4:45/km (19 min)"];
+const CUESTA=["","","","","","8×30 m al 90%","10×30 m al 90%","10×30 m al 90%","5×30 m al 90%","10×30 m al 90%","6×30 m al 90%"];
+const PAS=["Pasadas 2×6","Tests (ver abajo)","Pasadas 2×8","Pasadas 2×10","","Pasadas 2×10","Pasadas 2×10","Pasadas 2×10","Pasadas 1×8","Pasadas 2×8","Tests (ver abajo)"];
+
+const GYMWARM=["Entrada en calor","12 min","Bici 5 min, movilidad de cadera y tobillo, equilibrio en una pierna 2×30 s y series de aproximación."];
+const FIELDWARM=["Entrada en calor con botines","15 min","Trote 3 min, movilidad dinámica, técnica de sprint (A-march, A-skip, wall drill 3×5 c/pierna), pogos 2×10, saltos laterales en una pierna 2×5 y 3 progresivos de 40 m al 60, 75 y 90%."];
+
+const T={
+ piernasA:w=>({t:"Aceleración + Piernas",k:"gym",p:"Día alto: sprints, saltos y lo pesado, en ese orden y con las piernas frescas. Los sprints, en una cancha o pista cerca del gym.",ex:[FIELDWARM,
+  w>=5?["Arrastre con compañero",(w===8||w===10?"3":"5")+"×15 m","Tu amigo te frena con una toalla o banda en la cintura, sin dejarte frenar del todo. Si estás solo: salidas en caída 4×10 m."]:["Salidas en caída",(w===0?"3":"4")+"×10 m","Parado, te dejás caer hacia adelante y salís cuando estás por perder el equilibrio. Enseña el ángulo de la aceleración. 90 s de pausa."],
+  ["Aceleraciones libres",(w===0?"3":"4")+"×15 m","De parado, al 100%. Pasos cortos que se alargan mientras te enderezás. 2 min de pausa."],
+  ["Pliometría",JMP[w],"Después de los sprints y antes de la sentadilla. Contactos cortos, pausa completa. Si la altura o la distancia baja, cortás."],
+  ["Sentadilla trasera",SQ[w],w>=5&&w<=9&&w!==8?"Contraste: 20 s después de cada serie, 1 salto al cajón a fondo.":"",1,"sq"],
+  w>=2?["Peso muerto (trap bar)",DL[w],"Con barra hexagonal; si no hay, peso muerto convencional. Empujá el piso, como en el arranque.",1,"dl"]:["Peso muerto rumano",RDL[w],"Bajando en 3 s, espalda neutra.",1],
+  ["Búlgaras",BUL[w]+" c/pierna","Con mancuernas.",1],
+  ["Nórdico",NOR[w],"Bajando en 3-5 s; si no aguantás, atajate con las manos."],
+  ["Copenhagen",COP[w]+" c/lado","Rodilla apoyada en el banco."],
+  ["Rueda abdominal",ACC(w)+"8","Sin arquear la zona lumbar."]]}),
+ torsoA:w=>({t:"Torso · Fuerza + bici",k:"gym",p:"Día bajo para las piernas: empuje y tirón pesados, cuello y 20 min de bici suave al final.",ex:[GYMWARM,
+  ["Cargada colgado",CLE[w],"Técnica primero. Si la barra se pone lenta, cortás.",1],
+  ["Press de banca",BEN[w],"En superserie con el remo.",1,"bn"],
+  ["Remo con barra",ROW[w],"Pecho al banco o Pendlay.",1],
+  ["Push press",PP[w],"Impulso de piernas, bloqueá arriba.",1,"pp"],
+  ["Dominadas",DOM[w],"Con 8 limpias en todas, sumá lastre.",1],
+  ["Face pull",ACC(w)+"15","Codos altos, pausa atrás."],
+  ["Cuello 4 direcciones",ACC(w)+"12","Con disco en arnés o banda; subí de a poco la carga."],
+  ["Pallof press",ACC(w)+"10 c/lado",""],
+  ["Bici suave (opcional)","15-20 min","Solo si terminás fresco: ya corrés 3 veces por semana."]]}),
+ piernasB:w=>({t:"Potencia y unilateral",k:"gym",p:"Día medio: nada de saltos ni sprints, llega 24 h después del campo fuerte. Rápido y con calidad, no a reventar.",ex:[GYMWARM,
+  ["Lanzamientos de balón medicinal",ACC(w)+"5 pecho + "+ACC(w)+"5 rotacional c/lado","Contra la pared, a máxima velocidad. Pasar, hand-off y limpiar."],
+  ["Sentadilla frontal",FR[w],"Codos altos, torso derecho.",1,"fr"],
+  ...(w>=1?[["Banca con pausa",BP[w],"1 s de pausa en el pecho y subís explosivo. Segunda dosis de banca de la semana.",1,"bp"]]:[]),
+  ["Step-up al cajón",ACC(w)+"6 c/pierna","Rodilla a la altura de la cadera, subís explosivo.",1],
+  ["Hip thrust",HT[w],"Pausa de 2 s arriba: arrancar y empujar en el contacto.",1],
+  ["Nórdico",NOR[w],"Segunda dosis de la semana."],
+  ["Gemelo + sóleo",ACC(w)+"12 + "+ACC(w)+"15","De pie y con rodillas flexionadas: tobillo para acelerar y frenar."],
+  ["Cuello 4 direcciones",ACC(w)+"12","Segunda dosis, con disco o banda."],
+  ...(w>=2?[["Peso muerto rumano",(w===8||w===10?"2":"3")+"×8","Liviano, 3 en reserva: cuida los isquios.",1]]:[["Caminata del granjero",ACC(w)+"30 m","Agarre y tronco.",1]])]}),
+ resist:w=>({t:"Fondo",k:"run",p:"Carrera continua. El tiempo es por kilómetro. Una vez cada tanto podés cambiarlo por el fartlek del golf (hoyo fuerte, hoyo trote, 30-40 min).",ex:[["Entrada en calor","10 min","Trote suave y movilidad."],["Fondo",FONDO[w],w===8?"Descarga: ritmo de charla.":"Parejo de punta a punta. Si los últimos 2 km se te caen más de 15 s por km, la semana que viene salí un poco más lento."],["Movilidad","5 min","Cadera, isquios y gemelos."]]}),
+ juego:w=>({t:"Juego · Pelota y acondicionamiento",k:"campo",p:"El acondicionamiento más parecido al partido. Si no conseguís gente, hacé la versión de abajo.",ex:[FIELDWARM,
+  ["Touch, seven o juego reducido","30-45 min","Con tu amigo y los que se sumen. Es de intensidad alta, no suave."],
+  ["Si no hay gente: pelota bajo fatiga","4×3 min","30 s de burpees o cambios de piso y 30 s de pases contra la pared, 2 min de pausa."],
+  ["Movilidad","5 min","Cadera, isquios y tobillo."]]}),
+ campoMar:w=>({t:w===1||w===10?"Campo · Tests":"Campo · Contacto y resistencia a la velocidad",k:"campo",p:w===1||w===10?"Sprints y salto con las piernas frescas; el 600 a máxima al final. Ese tiempo es tu 100% para las series.":"Contacto primero, con la técnica fresca; después las series. Si el club entrena ese día, manda el club.",ex:[FIELDWARM,
+  ...(w===1||w===10?[["Vuelo 10 m + sprint 10 y 40 m","2 de cada uno","Grabá con el celu a 60 fps. Anotá el mejor abajo."],["Salto horizontal","3 intentos","Pies juntos, caés quieto."],["600 m a máxima","1","Tu 100%. Con eso la calculadora te da los tiempos de cada semana."],["Tackle y pesca","10 min","Suave, solo técnica."]]:[
+  ["Arranques cortos","4×10 m","Pausa completa: aceleración sin cansarte."],
+  ["Tackle: cambio de altura","4 c/hombro","Bolsa con cinta a 3 alturas. Te cantan la altura y bajás con piernas, no con la espalda."],
+  ["Al piso y a pescar","3+2 c/lado","Caída de pecho, subís directo a la posición de pesca sin pararte."],
+  ["Limpieza de ruck + lucha","3×5 + 4×30 s","Contra bolsa y después con tu amigo: uno intenta llegar al piso, el otro aguanta parado."],
+  ...(RH[w]?[["Secuencias de tercera línea",RH[w],"Al piso y arriba + sprint de 10 m, cada 20 s. 3 min entre series. Así es el partido: esfuerzos seguidos con poca pausa."]]:[]),
+  ...(RV[w]?[["Resistencia a la velocidad",RV[w],"Pausas: 8 min después del 600, 7 después de los 500, 6 entre los últimos. Mirá tus tiempos en la calculadora."]]:[["Pasadas al 70%",PAS[w],"100 m en 17-19 s y 100 m caminando; 3 min entre series."]])]),
+  ["Movilidad","5 min","Cadera, isquios y tobillo."]]}),
+ campoJue:w=>({t:"Campo · Velocidad + intervalos 300",k:"campo",p:"Primero lo rápido con las piernas frescas; después los 300, que son el aeróbico.",ex:[FIELDWARM,
+  ["Aceleraciones con distintas salidas","4×20 m","Parado, 3 apoyos, boca abajo y boca arriba. 90 s de pausa."],
+  ["Minivallas (wickets)","4 pasadas","6-8 vallas bajas a 1,6-1,9 m: postura alta, rodilla arriba y apoyo debajo de la cadera."],
+  ["Velocidad máxima: vuelos",VMAX[w],"25 m de envión y 10-20 m a fondo. 3 min de pausa. Si una sale más lenta, cortás."],
+  ["Bounds (saltos alternados)",BOUNDS[w],"Zancadas saltadas buscando distancia y apoyo activo."],
+  ["5-10-5","3 c/lado","A fondo, 90 s de pausa."],
+  ["Intervalos 300 m",I300[w],"Todos iguales: si uno se te va más de 3 s, cortás."]]}),
+ campoCorto:w=>({t:"Campo corto · Velocidad",k:"campo",p:"Nochebuena: solo lo rápido, 35 minutos y listo.",ex:[FIELDWARM,
+  ["Aceleraciones con distintas salidas","4×20 m",""],["Velocidad máxima","4×40 m",""],["5-10-5","2 c/lado",""]]}),
+ trote:w=>({t:"Trote suave",k:"run",p:"En Mendoza. A ritmo de charla.",ex:[["Trote continuo","30-40 min","Podés hablar entero."],["Progresivos","4×80 m","Al final, subiendo hasta el 85%. Caminando de vuelta."]]}),
+ fartlek:w=>({t:"Fartlek",k:"run",p:"En Mendoza, antes del casamiento. Corto y listo.",ex:[["Fartlek","25-30 min","1 min fuerte, 2 min trote. Fuerte es que no podés hablar; trote es que sí."],["Copenhagen","2×20 s c/lado","En un banco de plaza."]]}),
+ troteDom:w=>({t:"Trote de recuperación",k:"run",p:"Después del casamiento: suelto, sin reloj.",ex:[["Trote suave","30 min","A ritmo de charla. Si estás muy cansado, 20 min alcanza."],["Movilidad","10 min","Cadera, isquios y tobillo."]]}),
+ troteLun:w=>({t:"Corrida larga",k:"run",p:"Base aeróbica antes de arrancar la semana normal.",ex:[["Entrada en calor","10 min","Trote suave y movilidad."],["Carrera continua","6 km","Ritmo firme pero cómodo: podés decir frases cortas."],["Progresivos","6×80 m","Subiendo hasta el 90%: despiertan las piernas para los tests del martes."]]}),
+ fullB:w=>({t:"Cuerpo completo · Potencia y prevención",k:"gym",p:"Liviano y rápido: cerrás los 4 días de gym sin cargar las piernas antes de las corridas.",ex:[GYMWARM,
+  ["Cargada colgado","3×3 técnica","Liviana, buscando que la barra vuele.",1],
+  ["Push press","3×6","Impulso de piernas, bloqueá arriba.",1],
+  ["Dominadas","3×máx −2","Con buena técnica.",1],
+  ["Lanzamientos de balón medicinal","3×5 pecho + 3×5 rotacional c/lado","Contra la pared, a máxima velocidad."],
+  ["Nórdico","2×4","Segunda dosis de la semana."],
+  ["Copenhagen","2×20 s c/lado",""],
+  ["Cuello 4 direcciones","2×12","Con disco o banda."],
+  ["Rueda abdominal","3×8",""]]}),
+ rioTrote:w=>({t:"Río · Trote + flexiones y abs",k:"run",p:"Vacaciones: solo correr, y flexiones y abdominales si tenés ganas.",ex:[["Trote suave","30-40 min","Por la rambla, a ritmo de charla."],["Flexiones","3×15","Opcional."],["Abdominales","3×20","Opcional: crunch, plancha o elevación de piernas."]]}),
+ rioArena:w=>({t:"Río · Piques en la arena",k:"run",p:"Para no perder la chispa. Corto y a disfrutar.",ex:[["Trote suave","10 min","Entrada en calor."],["Piques en arena","6×20 m","Al 90%, caminando de vuelta."],["Flexiones","3×15","Opcional."],["Abdominales","3×20","Opcional."]]})
+};
+/* Semana: 7 días, lunes a domingo */
+const N=null;
+const WEEKS=[
+ {tab:"Sem 1",title:"Arranque",info:"Gym de lunes a jueves con 3 series y 3 reps en reserva, y después cuatro días de corrida: viernes y sábado en Mendoza, domingo suave y el lunes 7 la larga. Las aceleraciones del lunes, solo si tenés una cancha cerca.",d:["piernasA","torsoA","piernasB","fullB","trote","fartlek","troteDom"],tags:{4:"Mendoza",5:"Mendoza"}},
+ {tab:"Sem 2",title:"Carga",info:"El lunes 7 es la corrida larga. Martes 8: tests y 600 m a máxima. Jueves 10: 300 m a máxima. Esta semana las piernas pesadas van el viernes.",d:["troteLun","campoMar","torsoA","campoJue","piernasA","resist",N],tags:{1:"Tests"}},
+ {tab:"Sem 3",title:"Carga fuerte",info:"La semana más pesada del bloque: 1-2 en reserva en los principales.",d:["piernasA","campoMar","torsoA","campoJue","piernasB","resist",N]},
+ {tab:"Sem 4",title:"Navidad",info:"Mismo nivel que la semana 3, con el 24 y el 25 acomodados. El domingo 27 viajás.",d:["piernasA","campoMar","torsoA","campoCorto",N,"resist","viaje"],tags:{3:"Nochebuena",4:"Navidad",6:"Río"}},
+ {tab:"Río",title:"Río",info:"Del 27/12 al 2/1: solo correr, y flexiones y abdominales si querés. Es la descarga del bloque: volvés recuperado.",d:["rioTrote",N,"rioArena","rioTrote",N,"viaje",N],tags:{0:"Río",1:"Río",2:"Río",3:"Río",4:"Año nuevo",5:"Vuelta"}},
+ {tab:"Sem 6",title:"Fuerza y potencia",info:"Bajan las reps y sube el peso. Saltos en contraste y esfuerzos repetidos con caídas.",d:["piernasA","campoMar","torsoA","campoJue","piernasB","resist",N]},
+ {tab:"Sem 7",title:"Fuerza y potencia +",info:"El pico: 4×4 pesado y 4 series de esfuerzos repetidos.",d:["piernasA","campoMar","torsoA","campoJue","piernasB","resist",N]},
+ {tab:"Sem 8",title:"Pico de fuerza",info:"La semana más pesada del plan: 4×3 en los principales y 6 vuelos.",d:["piernasA","campoMar","torsoA","campoJue","piernasB","resist",N]},
+ {tab:"Sem 9",title:"Descarga",info:"Mitad de las series, mismos ejercicios. Tiene que sobrarte en todo.",d:["piernasA","campoMar","torsoA","campoJue","piernasB","resist",N]},
+ {tab:"Sem 10",title:"Potencia y específico",info:"La barra vuela, velocidad al máximo y los esfuerzos repetidos más largos.",d:["piernasA","campoMar","torsoA","campoJue","piernasB","resist",N]},
+ {tab:"Sem 11",title:"Puesta a punto",info:"Volumen abajo, intensidad arriba. Martes 9/2 y jueves 11/2: repetís los tests. El 15 arrancás con el club.",d:["piernasA","campoMar","torsoA","campoJue","piernasB","resist",N],tags:{1:"Tests"}}
+];
+const DL=["","","4×5","4×5","","4×4","4×4","4×3","2×5","3×3","2×3"],BP=["","3×5","3×5","3×5","","3×5","3×4","3×4","2×5","3×3","2×4"],RH=["","","2×4","3×4","","3×5","4×5","4×6","2×4","4×6","2×5"];
+const PCT={dl:[0,0,75,77.5,0,80,82.5,87.5,70,85,80],bp:[0,70,75,75,0,77.5,80,82.5,65,80,72.5],sq:[65,70,75,77.5,0,80,85,87.5,70,85,80],bn:[65,70,75,77.5,0,80,85,87.5,70,85,80],fr:[65,70,75,77.5,0,80,80,85,70,80,70],pp:[65,70,75,75,0,80,82.5,85,65,80,75]};
+const LIFTS=[["sq","Sentadilla trasera"],["dl","Peso muerto (trap bar o convencional)"],["bn","Press de banca"],["fr","Sentadilla frontal"],["pp","Push press"]];
+const rm=k=>{if(k==="bp")k="bn";const w=parseFloat(String(log["M"+k+"w"]||"").replace(",",".")),r=parseFloat(log["M"+k+"r"]),q=parseFloat(log["M"+k+"q"]||0);return w>0&&r>0?w*(1+(r+(q||0))/30):0};
+const r25=x=>Math.round(x/2.5)*2.5;
+function loadLine(k,sr,w){const p=PCT[k][w];if(!p)return "";const n=parseInt(sr)||1;const ps=Array.from({length:n},(_,i)=>i===0?p-5:p);const M=rm(k);
+ return `<div class="ld">${ps.map(x=>String(x).replace(".",",")+"%").join(" · ")}${M?`<br><b>${ps.map(x=>String(r25(M*x/100)).replace(".",",")).join(" · ")} kg</b>`:` <span class="nt">(cargá tus máximos para ver los kilos)</span>`}</div>`}
+const sessionOf=(w,i)=>{const k=WEEKS[w].d[i];if(!k)return null;if(k==="viaje")return{viaje:true};return T[k](w)};
+const key=(iso,j)=>iso+"#"+j;
+const dayDone=(w,i)=>{const s=sessionOf(w,i);if(!s||s.viaje)return false;const iso=isoOf(dayDate(w,i));return s.ex.every((_,j)=>log[key(iso,j)]?.c)};
+
+/* ---------- estado ---------- */
+const $=id=>document.getElementById(id);
+const saveLog=()=>store.set("pre27-log",log);
+const NW=WEEKS.length,FIRST=isoOf(dayDate(0,0)),LAST=isoOf(dayDate(NW-1,6));
+const fromIso=iso=>new Date(iso+"T12:00");
+const clampIso=iso=>iso<FIRST?FIRST:iso>LAST?LAST:iso;
+const posOf=iso=>{const n=Math.round((fromIso(iso)-fromIso(FIRST))/864e5);return{w:Math.floor(n/7),i:n%7}};
+const addDays=(iso,n)=>{const d=fromIso(iso);d.setDate(d.getDate()+n);return isoOf(d)};
+const fmtDate=iso=>{const d=fromIso(iso);return `${["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][d.getDay()]} ${d.getDate()}/${d.getMonth()+1}`};
+let st=store.get("pre27-ui",{mode:"gym",view:"hoy",nview:"hoy"});
+st.date=clampIso(TODAY);
+const saveUi=()=>store.set("pre27-ui",{mode:st.mode,view:st.view,nview:st.nview});
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),1800)};
+const fmtN=x=>String(x).replace(".",",");
+const num=v=>parseFloat(String(v||"").replace(",","."));
+
+const TESTDAYS={"2026-12-08":{t:"Tests de velocidad y 600 m",col:"a",ids:["tf","sh","t10","t40","t6"]},"2026-12-10":{t:"Test de 300 m",col:"a",ids:["t3"]},"2027-02-09":{t:"Tests finales de velocidad y 600 m",col:"b",ids:["tf","sh","t10","t40","t6"]},"2027-02-11":{t:"Test final de 300 m",col:"b",ids:["t3"]}};
+const TESTS=[["Vuelo 10 m","25 m de envión y 10 m cronometrados con video. Mide tu velocidad máxima.","tfa","tfb"],["Salto horizontal","Pies juntos, caés quieto. El mejor de 3, en cm.","sha","shb"],["Sprint 10 m","Video con el celu a 60 fps, de salida parado a la línea de 10 m.","t10a","t10b"],["Sprint 40 m","Igual, cronometrado al pasar los 40 m. El mejor de 2.","t40a","t40b"],["600 m a máxima","Al final de los tests del martes. Formato m:ss.","t6a","t6b"],["300 m a máxima","El jueves, antes de los intervalos. Formato m:ss.","t3a","t3b"],["Sentadilla","La serie más pesada de la semana con sus reps y reserva (ej. 140×6, 2 en reserva).","sqa","sqb"],["Banca","Igual que la sentadilla.","bna","bnb"],["Peso","Promedio de 3 mañanas en ayunas.","pa","pb"]];
+const TMAP=Object.fromEntries(TESTS.map(([n,c,a])=>[a.slice(0,-1),[n,c]]));
+const toS=v=>{v=String(v||"").trim();if(!v)return NaN;const m=v.match(/^(\d+):(\d{1,2}(?:[.,]\d+)?)$/);return m?+m[1]*60+parseFloat(m[2].replace(",",".")):parseFloat(v.replace(",","."))};
+const fmtT=x=>{const m=Math.floor(x/60),r=Math.round(x-m*60);return r===60?`${m+1}:00`:`${m}:${String(r).padStart(2,"0")}`};
+
+const ICON={hoy:'<path d="M3 10h18M7 3v4M17 3v4"/><rect x="3" y="5" width="18" height="16" rx="3"/>',plan:'<path d="M4 6h16M4 12h16M4 18h10"/>',prog:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',aj:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>',guia:'<path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h6"/>',peso:'<path d="M5 20h14l-2-13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/>'};
+const svg=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const NAVS={gym:[["hoy","Hoy"],["plan","Plan"],["prog","Progreso"],["aj","Máximos"]],nut:[["hoy","Hoy"],["guia","Guía"],["peso","Peso"]]};
+
+/* ---------- GYM: día ---------- */
+function setsOf(sr){const n=parseInt(sr);return n>0&&n<9?n:1}
+function exHTML(e,j,iso,w){
+ const [n,sr,nt,kg,lk]=e,k=key(iso,j),v=log[k]||{};const kgs=Array.isArray(v.kg)?v.kg:(v.kg?[v.kg]:[]);
+ let sets="";
+ if(kg){const n2=setsOf(sr),p=lk&&PCT[lk]?PCT[lk][w]:0,M=lk?rm(lk):0;
+  sets=`<div class="sets">${Array.from({length:n2},(_,i)=>{const ph=p&&M?fmtN(r25(M*(i===0?p-5:p)/100)):"kg";return `<label>Serie ${i+1}<input class="in" inputmode="decimal" placeholder="${ph}" data-set="${k}|${i}" value="${esc(kgs[i]||"")}" aria-label="${esc(n)} serie ${i+1} kg"></label>`}).join("")}</div>`}
+ return `<div class="ex${v.c?" ok":""}"><label class="ck"><input type="checkbox" data-k="${k}" ${v.c?"checked":""} aria-label="Hecho: ${esc(n)}"></label><div><div class="nm">${n}</div><div class="sr">${sr||""}</div>${lk?loadLine(lk,sr,w):""}${nt?`<div class="nt">${nt}</div>`:""}${sets}</div></div>`;
+}
+function testHTML(td){
+ return `<div class="card"><h3>Anotá tus tests</h3>${td.ids.map(id=>{const [n,c]=TMAP[id];const f="T"+id+td.col;return `<div class="cnt"><div class="lbl"><b>${n}</b><small>${c}</small></div><input class="in" style="width:86px" data-t="${id+td.col}" value="${esc(log[f]||"")}" aria-label="${esc(n)}"></div>`}).join("")}</div>`;
+}
+function drawHoy(){
+ const iso=st.date,{w,i}=posOf(iso),W=WEEKS[w],s=sessionOf(w,i),td=TESTDAYS[iso];
+ let h=`<div class="daybar"><button class="ib" data-go="-1" aria-label="Día anterior">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><div class="ttl"><b>${iso===TODAY?"Hoy · ":""}${fmtDate(iso)}</b><small>${W.tab} · ${W.title}</small></div><button class="ib" data-go="1" aria-label="Día siguiente">${svg('<path d="M9 5l7 7-7 7"/>')}</button></div>`;
+ if(iso!==clampIso(TODAY))h+=`<p style="text-align:center;margin:-4px 0 12px"><button class="chip" data-today>Volver a hoy</button></p>`;
+ if(td)h+=`<div class="banner"><b>DÍA DE TEST</b><span>${td.t}. Anotá los resultados abajo: quedan guardados en tu celu.</span></div>`;
+ if(!s){h+=`<div class="libre"><b>Día libre</b>Descansá. Dormí bien y comé la proteína igual.</div>`}
+ else if(s.viaje){h+=`<div class="libre"><b>Viaje</b>${iso<"2027-01-01"?"Te vas a Río. Disfrutá.":"Volvés de Río. Mañana se retoma."}</div>`}
+ else{
+  let tot=s.ex.length,done=s.ex.filter((_,j)=>log[key(iso,j)]?.c).length;
+  h+=`<div class="hero"><div class="k">${s.k==="gym"?"Gimnasio":s.k==="campo"?"Campo":"Correr"}</div><h2>${s.t}</h2><p>${s.p}</p><div class="meta"><div class="bar"><span style="width:${done/tot*100}%"></span></div><small>${done}/${tot}</small><input class="rpe" inputmode="numeric" placeholder="RPE 1-10" data-rpe="${iso}" value="${esc(log[iso+"#rpe"]?.kg||"")}" aria-label="RPE de la sesión"></div></div>`;
+  if(td)h+=testHTML(td);
+  h+=s.ex.map((e,j)=>exHTML(e,j,iso,w)).join("");
+  if(s.ex.some(e=>e[4])&&!LIFTS.some(([k])=>rm(k)))h+=`<p class="nt">Para ver los kilos de cada serie, cargá tus máximos en <button class="chip" data-v="aj">Máximos</button></p>`;
+ }
+ $("view").innerHTML=h;
+}
+/* ---------- GYM: plan ---------- */
+function drawPlan(){
+ let c=`<div class="cal"><span></span>${["L","M","M","J","V","S","D"].map(x=>`<span class="hd">${x}</span>`).join("")}`;
+ for(let w=0;w<NW;w++){c+=`<span class="wl">${WEEKS[w].tab.replace("Sem ","S")}</span>`;
+  for(let i=0;i<7;i++){const d=dayDate(w,i),iso=isoOf(d),s=sessionOf(w,i),cls=!s?"":s.viaje?"viaje":s.k;
+   c+=`<button class="d ${cls}${iso===TODAY?" today":""}${TESTDAYS[iso]?" test":""}${dayDone(w,i)?" done":""}" data-day="${iso}" aria-label="${fmtDate(iso)}${s&&!s.viaje?": "+esc(s.t):""}">${d.getDate()}${d.getDate()===1||(w===0&&i===0)?`<b style="font-size:11px">${["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][d.getMonth()]}</b>`:""}</button>`}}
+ c+=`</div><div class="legend"><span style="--c:#f4f6ef">Gimnasio</span><span style="--c:#e9b949">Campo</span><span style="--c:#5aa7e0">Correr</span><span style="--c:transparent">Libre o viaje</span><span style="--c:#e5383b">T = test</span></div><p class="nt" style="margin-top:-8px">Tocá un día para verlo completo.</p>`;
+ c+=`<h2 class="sec">Semana por semana</h2>`+WEEKS.map((W,w)=>`<div class="wk"><b>${W.tab} · ${W.title}</b> <span class="nt">desde el ${dayDate(w,0).getDate()}/${dayDate(w,0).getMonth()+1}</span><p>${W.info}</p></div>`).join("");
+ c+=`<h2 class="sec">Por qué está armado así</h2>`+INFO.map(([t,items])=>`<details><summary>${t}</summary><div class="dl">${items.map(([b,x])=>`<div><b>${b}</b>${x}</div>`).join("")}</div></details>`).join("");
+ $("view").innerHTML=c;
+}
+const INFO=[
+ ["Velocidad y aceleración",[["Lunes: aceleración","Salidas en caída (desde enero, arrastre con compañero), aceleraciones libres, pliometría y recién ahí la sentadilla."],["Martes: dosis corta","4 arranques de 10 m antes del contacto: práctica sin cansancio."],["Jueves: velocidad máxima","Minivallas, vuelos a fondo y bounds. El acondicionamiento siempre después."],["Pausa completa","2 a 3 min entre sprints. Si cortás las pausas, entrenás resistencia y no velocidad."]]],
+ ["Fuerza",[["Sentadilla, peso muerto y banca","Suben de 8 repeticiones al 65-70% hasta 4×3 al 87,5% en enero: el tramo que más fuerza máxima construye."],["Banca dos veces","Miércoles pesada y viernes con pausa."],["Sin fallo","1-2 en reserva: la fuerza sube igual y llegás fresco a los sprints."]]],
+ ["Resistencia para 80 minutos",[["Sábado: fondo","La base que te recupera entre jugadas."],["Jueves: 300 m","Suben tu techo para correr rápido mucho tiempo."],["Martes: 600-500-400","Aguantar el ácido y seguir rápido."],["Martes: secuencias de tercera línea","Al piso, arriba y sprint cada 20 s. Crece de 2×4 a 4×6."]]],
+ ["Las fases",[["Fuerza base · 30/11 al 26/12","6-8 repeticiones, con contacto y velocidad todas las semanas."],["Río · 27/12 al 2/1","Solo correr, y flexiones y abdominales si querés."],["Fuerza y potencia · 4/1 al 24/1","5×5, 4×4 y 4×3 pesados, saltos en profundidad y esfuerzos repetidos."],["Descarga · 25/1 al 31/1","Mitad de las series."],["Potencia y específico · 1/2 al 7/2","La barra vuela y la velocidad al máximo."],["Puesta a punto · 8/2 al 14/2","Menos volumen y tests finales el 9 y el 11/2."]]],
+ ["Reglas",[["La reserva pone los kilos","Si te sobran más reps de las que pide la semana, subí 2,5-5 kg la próxima."],["Club primero","Si el club entrena martes o jueves, manda el club."],["Día torcido","Hacé los 3 primeros ejercicios y la prevención."],["RPE","Si con la misma carga sube 2 semanas seguidas, revisá sueño y comida."],["Dolor puntual: cortás","Si no se va en 3-4 días, al kinesiólogo."],["Pádel","Como mucho una vez por semana, mejor el miércoles, nunca antes de lunes o jueves."]]]
+];
+/* ---------- GYM: progreso ---------- */
+function liftHistory(lk){
+ const out=[];for(let w=0;w<NW;w++)for(let i=0;i<7;i++){const s=sessionOf(w,i);if(!s||s.viaje)continue;const iso=isoOf(dayDate(w,i));
+  s.ex.forEach((e,j)=>{if(e[4]!==lk)return;const v=log[key(iso,j)];const a=(Array.isArray(v?.kg)?v.kg:[]).map(num).filter(x=>x>0);if(a.length)out.push({iso,sr:e[1],max:Math.max(...a),all:a})})}
+ return out;
+}
+function drawProg(){
+ const names={sq:"Sentadilla trasera",dl:"Peso muerto",bn:"Press de banca",bp:"Banca con pausa",fr:"Sentadilla frontal",pp:"Push press"};
+ let h=`<h2 class="sec" style="margin-top:4px">Tus cargas</h2><p class="nt">Se llena solo con los kilos que anotás en cada serie. La barra es la serie más pesada de ese día.</p>`;
+ let any=false;
+ for(const lk of Object.keys(names)){const H=liftHistory(lk);if(!H.length)continue;any=true;const top=Math.max(...H.map(x=>x.max));
+  h+=`<div class="card lift"><h3>${names[lk]}</h3><div class="big">${fmtN(top)} kg</div><div class="nt" style="margin-bottom:8px">Mejor serie</div>${H.map(x=>`<div class="row"><span>${fromIso(x.iso).getDate()}/${fromIso(x.iso).getMonth()+1}</span><i style="width:${x.max/top*100}%"></i><span style="text-align:right">${fmtN(x.max)} kg</span></div>`).join("")}</div>`}
+ if(!any)h+=`<div class="libre"><b>Todavía no hay cargas</b>Anotá los kilos de cada serie en la pestaña Hoy y acá vas a ver cómo suben.</div>`;
+ const rp=[];for(let w=0;w<NW;w++){let a=[];for(let i=0;i<7;i++){const x=num(log[isoOf(dayDate(w,i))+"#rpe"]?.kg);if(x>0)a.push(x)}if(a.length)rp.push([WEEKS[w].tab,a.reduce((p,q)=>p+q,0)/a.length])}
+ if(rp.length)h+=`<div class="card"><h3>RPE promedio por semana</h3>${rp.map(([t,x])=>`<div class="lift"><div class="row"><span>${t}</span><i style="width:${x*10}%"></i><span style="text-align:right">${fmtN(x.toFixed(1))}</span></div></div>`).join("")}</div>`;
+ const tr=TESTS.filter(([,, a,b])=>log["T"+a]||log["T"+b]);
+ if(tr.length)h+=`<div class="card"><h3>Tests</h3><table><thead><tr><th>Test</th><th>Inicio</th><th>Final</th></tr></thead><tbody>${tr.map(([n,,a,b])=>`<tr><td>${n}</td><td>${esc(log["T"+a]||"—")}</td><td>${esc(log["T"+b]||"—")}</td></tr>`).join("")}</tbody></table></div>`;
+ $("view").innerHTML=h;
+}
+/* ---------- GYM: máximos y tests ---------- */
+function calcHTML(){const t3=toS(log.Tt3a),t6=toS(log.Tt6a);
+ if(!(t3>0)||!(t6>0))return `<p class="nt">Cuando cargues tu 300 y tu 600 a máxima, acá aparecen tus tiempos para cada porcentaje.</p>`;
+ const p3=t3/300,p6=t6/600,tt=d=>(p3+(p6-p3)*(d-300)/300)*d,P=[65,70,75,80,85];
+ return `<div class="scroll"><table><thead><tr><th>Dist.</th>${P.map(x=>`<th>${x}%</th>`).join("")}</tr></thead><tbody>${[300,400,500,600].map(d=>`<tr><td><b>${d}</b></td>${P.map(x=>`<td>${fmtT(tt(d)/(x/100))}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="nt">Los 400 y 500 se estiman entre tu 300 y tu 600.</p>`}
+function drawAj(){
+ let h=`<div class="card"><h3>Tus máximos</h3><p class="nt">En la última serie de cada ejercicio de la semana 1, anotá peso, reps y cuántas te quedaban. Con eso se estima tu máximo y la app te sugiere los kilos de cada serie. Recalculalo en la semana 6.</p><div class="scroll"><table><thead><tr><th>Ejercicio</th><th>Kg</th><th>Reps</th><th>Reserva</th><th>Máx.</th></tr></thead><tbody>${LIFTS.map(([k,n])=>`<tr><td>${n.replace(" (trap bar o convencional)","")}</td><td><input class="in" style="width:62px" inputmode="decimal" data-m="M${k}w" value="${esc(log["M"+k+"w"]||"")}" aria-label="Peso ${n}"></td><td><input class="in" style="width:48px" inputmode="numeric" data-m="M${k}r" value="${esc(log["M"+k+"r"]||"")}" aria-label="Reps ${n}"></td><td><input class="in" style="width:48px" inputmode="numeric" data-m="M${k}q" value="${esc(log["M"+k+"q"]||"")}" aria-label="Reserva ${n}"></td><td id="o${k}"><b>${rm(k)?fmtN(r25(rm(k))):"—"}</b></td></tr>`).join("")}</tbody></table></div></div>`;
+ h+=`<div class="card"><h3>Tests</h3><p class="nt">Inicio: 8/12 y 10/12. Final: 9/2 y 11/2. Tiempos en m:ss o segundos.</p><table><thead><tr><th>Test</th><th>Inicio</th><th>Final</th></tr></thead><tbody>${TESTS.map(([n,c,a,b])=>`<tr><td>${n}<div class="nt">${c}</div></td><td><input class="in" style="width:70px" data-t="${a}" value="${esc(log["T"+a]||"")}" aria-label="${esc(n)} inicio"></td><td><input class="in" style="width:70px" data-t="${b}" value="${esc(log["T"+b]||"")}" aria-label="${esc(n)} final"></td></tr>`).join("")}</tbody></table></div>`;
+ h+=`<div class="card"><h3>Tus tiempos objetivo</h3><div id="calc">${calcHTML()}</div></div>`;
+ h+=`<div class="card"><h3>Respaldo</h3><p class="nt">Todo se guarda en este celular, en este navegador. Si borrás los datos de Chrome se pierde: cada tanto copiá el respaldo y pegalo en una nota o mandátelo por WhatsApp.</p><p><button class="btn" data-backup>Copiar respaldo</button></p><textarea id="restore" placeholder="Pegá acá un respaldo para recuperarlo" aria-label="Pegar respaldo"></textarea><p><button class="btn ghost" data-restore>Recuperar respaldo</button></p></div>`;
+ $("view").innerHTML=h;
+}
+
+/* ---------- NUTRICIÓN ---------- */
+const DTYPE={fuerte:{n:"Día fuerte",why:"Sprints, campo o corrida larga: los carbohidratos son tu nafta.",p:8,c:10,v:3,g:6,kcal:"≈ 3.500-3.600"},medio:{n:"Día medio",why:"Gimnasio sin mucha corrida.",p:8,c:8,v:3,g:6,kcal:"≈ 3.100-3.200"},libre:{n:"Día libre",why:"Descanso: misma proteína, menos carbohidratos.",p:8,c:6,v:4,g:6,kcal:"≈ 2.700-2.800"}};
+function dayType(iso){const {w,i}=posOf(iso),s=sessionOf(w,i),k=WEEKS[w].d[i];if(!s||s.viaje)return "libre";if(k==="piernasA"||s.k==="campo"||k==="resist"||k==="troteLun")return "fuerte";if(k&&k.startsWith("rio"))return "medio";return "medio"}
+const PORC=[["p","Proteína","1 porción = 25 g: 120 g de carne, pollo o pescado · 4 huevos · 1 lata de atún · 200 g de yogur griego o queso descremado · 1 scoop de proteína"],["c","Carbohidratos","1 porción = 50 g: 1 taza de arroz o fideos cocidos · 2 papas medianas o 1 batata · 2 panes o 4 rebanadas · 80 g de avena · 2 bananas"],["v","Verduras","1 porción = 1 plato o medio plato grande de verduras o ensalada"],["g","Grasas","1 porción = 10-15 g: 1 cucharada de aceite de oliva · ½ palta · 1 puñado de frutos secos · 30 g de queso"]];
+function mealsFor(t,iso){const {w,i}=posOf(iso),s=sessionOf(w,i);const tr=s&&!s.viaje;
+ const cc={fuerte:2,medio:"1-2",libre:1}[t];
+ return [["Desayuno",`2 de proteína + ${cc} de carbohidratos + fruta. Ej: huevos, tostadas y una banana; o yogur con avena.`],
+  [tr?"Antes de entrenar (2-3 h)":"Almuerzo",tr?`Comida principal: 2 de proteína + 2 de carbohidratos + verduras. Poca grasa, para que no te caiga pesado.`:`2 de proteína + ${cc} de carbohidratos + verduras + 1 de grasa.`],
+  [tr?"Después de entrenar (hasta 2 h)":"Merienda",tr?`2 de proteína + 2 de carbohidratos. Ej: licuado de leche, banana y avena, o sándwich de pollo.`:`1 de proteína + fruta. Ej: yogur o queso con fruta.`],
+  ["Cena",`2 de proteína + ${t==="libre"?1:2} de carbohidratos + verduras + 1-2 de grasa.`],
+  ["Antes de dormir","1 de proteína lenta: yogur, queso o leche. Sumá frutos secos si te falta grasa."]]}
+const NOTES={"2026-12-05":"Casamiento: comé bien al mediodía. Alcohol con moderación y un vaso de agua por cada trago: el domingo corrés.","2026-12-24":"Nochebuena: comé tranquilo, priorizá carne y ensaladas, y no te pierdas el agua.","2026-12-25":"Navidad: día libre, no hace falta contar nada.","2026-12-31":"Año nuevo: disfrutá. Al otro día, agua y una comida con proteína."};
+function drawNutHoy(){
+ const iso=st.date,t=dayType(iso),D=DTYPE[t],{w,i}=posOf(iso),s=sessionOf(w,i);
+ const cnt=log["N"+iso]||{};
+ let h=`<div class="daybar"><button class="ib" data-go="-1" aria-label="Día anterior">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><div class="ttl"><b>${iso===TODAY?"Hoy · ":""}${fmtDate(iso)}</b><small>${s&&!s.viaje?esc(s.t):"Sin entrenamiento"}</small></div><button class="ib" data-go="1" aria-label="Día siguiente">${svg('<path d="M9 5l7 7-7 7"/>')}</button></div>`;
+ if(iso>="2026-12-27"&&iso<="2027-01-02")h+=`<div class="banner" style="background:var(--run)"><b>RÍO</b><span>Vacaciones: proteína en cada comida, mucha agua por el calor y disfrutá. No hace falta contar porciones.</span></div>`;
+ if(NOTES[iso])h+=`<div class="banner" style="background:var(--field);color:#2a1d00"><span>${NOTES[iso]}</span></div>`;
+ h+=`<div class="hero"><div class="k">${D.n} · ${D.kcal} kcal</div><h2>${D.p} proteína · ${D.c} carbos</h2><p>${D.why} Sumá ${D.v} de verduras y ${D.g} de grasa. Agua: 3-4 litros${t==="fuerte"?", más en los días de campo":""}.</p></div>`;
+ h+=`<div class="card"><h3>Lo que llevás hoy</h3>${PORC.map(([k,n,ex])=>{const x=cnt[k]||0,goal=D[k];return `<div class="cnt"><div class="lbl"><b>${n}</b><small>${x} de ${goal}</small><div class="pips">${Array.from({length:goal},(_,q)=>`<i class="${q<x?"on":""}"></i>`).join("")}</div></div><div class="step"><button data-cnt="${k}|-1" aria-label="Restar ${n}">−</button><button data-cnt="${k}|1" aria-label="Sumar ${n}">+</button></div></div>`}).join("")}</div>`;
+ h+=`<div class="card"><h3>Cómo repartirlo</h3>${mealsFor(t,iso).map(([a,b])=>`<div class="meal"><b>${a}</b><p>${b}</p></div>`).join("")}<p class="nt" style="margin-top:8px">Vos armás las comidas: mirá las porciones en la Guía.</p></div>`;
+ $("view").innerHTML=h;
+}
+function drawGuia(){
+ let h=`<div class="hero"><div class="k">Tu objetivo</div><h2>Comer para rendir</h2><p>Peso estable o hasta +1 kg. Proteína alta todos los días (180-195 g) y los carbohidratos según el día. No soy nutricionista: si querés afinar al detalle, un nutricionista deportivo es la mejor inversión.</p></div>`;
+ h+=`<div class="card"><h3>Las porciones</h3>${PORC.map(([k,n,ex])=>`<div class="meal"><b>${n}</b><p>${ex}</p></div>`).join("")}</div>`;
+ h+=`<div class="card"><h3>Los tres tipos de día</h3>${Object.values(DTYPE).map(D=>`<div class="meal"><b>${D.n}</b><p>${D.p} de proteína · ${D.c} de carbohidratos · ${D.v} de verduras · ${D.g} de grasa (${D.kcal} kcal). ${D.why}</p></div>`).join("")}<p class="nt" style="margin-top:8px">La app elige el tipo de día solo según lo que entrenás.</p></div>`;
+ h+=`<div class="card"><h3>Qué tener siempre en casa</h3><div class="foods"><div><span class="tag">Proteína</span>pollo, carne magra, huevos, atún, yogur griego, queso descremado, leche</div><div><span class="tag">Carbos</span>arroz, fideos, papa, batata, pan, avena, banana y fruta</div><div><span class="tag">Verduras</span>lo que te guste: tomate, lechuga, zanahoria, zapallo, brócoli</div><div><span class="tag">Grasas</span>aceite de oliva, palta, frutos secos, maní</div></div></div>`;
+ h+=`<div class="card"><h3>Reglas simples</h3><div class="foods"><div>• Proteína en cada comida.</div><div>• Antes de entrenar, carbos y poca grasa; después, proteína más carbos.</div><div>• Agua: 3-4 litros, y más con calor. Si corrés más de una hora con calor, sumá sal o una bebida isotónica.</div><div>• Creatina: 5 g por día es lo más estudiado para fuerza y sprints repetidos. Consultalo si tenés dudas.</div><div>• Alcohol: lo menos posible. Te quita sueño y recuperación.</div><div>• Dormir 7-8 horas vale tanto como cualquier comida.</div></div></div>`;
+ $("view").innerHTML=h;
+}
+function drawPeso(){
+ const P=Object.entries(log).filter(([k])=>k.startsWith("W2")).map(([k,v])=>[k.slice(1),num(v)]).filter(([,v])=>v>0).sort();
+ const iso=clampIso(TODAY);
+ let h=`<div class="card"><h3>Peso en ayunas</h3><p class="nt">Pesate 3 mañanas por semana, al levantarte y después del baño. Mirá el promedio, no el número de un día.</p><div class="cnt"><div class="lbl"><b>${fmtDate(iso)}</b><small>kg</small></div><input class="in" style="width:90px" inputmode="decimal" data-w="${iso}" value="${esc(log["W"+iso]||"")}" aria-label="Peso de hoy"></div></div>`;
+ const wk={};P.forEach(([d,v])=>{const {w}=posOf(clampIso(d));(wk[w]=wk[w]||[]).push(v)});
+ const rows=Object.entries(wk).map(([w,a])=>[+w,a.reduce((p,q)=>p+q,0)/a.length]);
+ if(rows.length){const last=rows[rows.length-1][1],prev=rows.length>1?rows[rows.length-2][1]:null,diff=prev!=null?last-prev:null;
+  const msg=diff==null?"Seguí pesándote: con 2 semanas ya ves la tendencia.":diff<-0.3?"Estás bajando: sumá 1-2 porciones de carbohidratos por día.":diff>0.5?"Subís rápido: sacá 1 porción de carbohidratos en los días libres.":"Vas bien: peso estable, seguí así.";
+  h+=`<div class="hero"><div class="k">Promedio de esta semana</div><h2>${fmtN(last.toFixed(1))} kg</h2><p>${diff!=null?(diff>=0?"+":"")+fmtN(diff.toFixed(1))+" kg contra la semana anterior. ":""}${msg}</p></div>`;
+  h+=`<div class="card"><h3>Por semana</h3>${rows.map(([w,a])=>`<div class="lift"><div class="row"><span>${WEEKS[w].tab}</span><i style="width:${Math.max(5,Math.min(100,(a-(rows[0][1]-4))/8*100))}%"></i><span style="text-align:right">${fmtN(a.toFixed(1))}</span></div></div>`).join("")}</div>`}
+ else h+=`<div class="libre"><b>Sin pesajes todavía</b>Cargá tu primer pesaje. La meta es mantenerte o subir hasta 1 kg.</div>`;
+ $("view").innerHTML=h;
+}
+
+/* ---------- render y eventos ---------- */
+function draw(){
+ document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===st.mode));
+ const v=st.mode==="gym"?st.view:st.nview;
+ $("nav").innerHTML=NAVS[st.mode].map(([k,n])=>`<button data-v="${k}" aria-current="${k===v}">${svg(ICON[k])}${n}</button>`).join("");
+ if(st.mode==="gym")({hoy:drawHoy,plan:drawPlan,prog:drawProg,aj:drawAj}[v]||drawHoy)();
+ else({hoy:drawNutHoy,guia:drawGuia,peso:drawPeso}[v]||drawNutHoy)();
+}
+const redrawKeep=()=>{const y=scrollY;draw();scrollTo(0,y)};
+document.addEventListener("click",e=>{
+ const m=e.target.closest("[data-mode]");if(m){st.mode=m.dataset.mode;saveUi();draw();scrollTo(0,0);return}
+ const v=e.target.closest("[data-v]");if(v){if(st.mode==="gym")st.view=v.dataset.v;else st.nview=v.dataset.v;if(v.dataset.v==="aj")st.mode="gym";saveUi();draw();scrollTo(0,0);return}
+ const g=e.target.closest("[data-go]");if(g){st.date=clampIso(addDays(st.date,+g.dataset.go));draw();return}
+ if(e.target.closest("[data-today]")){st.date=clampIso(TODAY);draw();return}
+ const d=e.target.closest("[data-day]");if(d){st.date=d.dataset.day;st.view="hoy";saveUi();draw();scrollTo(0,0);return}
+ const c=e.target.closest("[data-cnt]");if(c){const [k,n]=c.dataset.cnt.split("|"),o=log["N"+st.date]||{};o[k]=Math.max(0,(o[k]||0)+ +n);log["N"+st.date]=o;saveLog();redrawKeep();return}
+ if(e.target.closest("[data-backup]")){const txt=JSON.stringify(log);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Respaldo copiado")).catch(()=>{$("restore").value=txt;$("restore").select();toast("Copiá el texto del cuadro")});return}
+ if(e.target.closest("[data-restore]")){try{const o=JSON.parse($("restore").value);if(o&&typeof o==="object"){log=o;saveLog();toast("Respaldo recuperado");draw()}}catch(x){toast("Ese texto no es un respaldo válido")}return}
+});
+document.addEventListener("change",e=>{const k=e.target.dataset.k;if(k){log[k]={...log[k],c:e.target.checked};saveLog();redrawKeep()}});
+document.addEventListener("input",e=>{const t=e.target,ds=t.dataset;
+ if(ds.set){const [k,i]=ds.set.split("|"),o=log[k]||{};const a=Array.isArray(o.kg)?o.kg.slice():[];a[+i]=t.value;log[k]={...o,kg:a};saveLog()}
+ else if(ds.rpe){log[ds.rpe+"#rpe"]={kg:t.value};saveLog()}
+ else if(ds.m){log[ds.m]=t.value;saveLog();const k=ds.m.slice(1,3),o=$("o"+k);if(o)o.innerHTML=`<b>${rm(k)?fmtN(r25(rm(k))):"—"}</b>`}
+ else if(ds.t){log["T"+ds.t]=t.value;saveLog();const c=$("calc");if(c)c.innerHTML=calcHTML()}
+ else if(ds.w){log["W"+ds.w]=t.value;saveLog()}
+});
+document.addEventListener("focusout",e=>{if(e.target.dataset.w)redrawKeep()});
+draw();
+}
+</script>
+<script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
