@@ -69,7 +69,7 @@ class HealthBridgePlugin : Plugin() {
                 out.put("allGranted", granted.containsAll(permissions))
                 out.put("anyGranted", granted.any { it in permissions })
                 call.resolve(out)
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 call.reject("No pude leer los permisos: ${e.message}")
             }
         }
@@ -204,7 +204,7 @@ class HealthBridgePlugin : Plugin() {
                 }
                 out.put("exercises", list)
                 call.resolve(out)
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 call.reject("No pude leer Health Connect: ${e.message}")
             }
         }

@@ -326,7 +326,9 @@ function wellHTML(iso){
 
 /* ---------- reloj: Health Connect (solo en la app de Android) ---------- */
 const CAP=window.Capacitor;const NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
-const HB=NATIVE&&CAP.registerPlugin?CAP.registerPlugin("HealthBridge"):null;
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("el reloj no respondió")),ms))]);
+const hbCall=(m,o,ms)=>{if(CAP.nativePromise)return withTimeout(CAP.nativePromise("HealthBridge",m,o||{}),ms||15000);if(CAP.registerPlugin)return withTimeout(CAP.registerPlugin("HealthBridge")[m](o||{}),ms||15000);return Promise.reject(new Error("puente nativo no disponible"))};
+const HB=NATIVE?{status:()=>hbCall("status"),readDay:o=>hbCall("readDay",o),requestHealthPermissions:()=>hbCall("requestHealthPermissions",{},120000),openSettings:()=>hbCall("openSettings")}:null;
 const hc={st:null,busy:false,msg:""};
 const XT={56:"Carrera",57:"Carrera en cinta",79:"Caminata",8:"Bici",9:"Bici fija",70:"Fuerza",81:"Pesas",36:"HIIT",0:"Entrenamiento"};
 const mmss=min=>{const t=Math.round(min*60),m=Math.floor(t/60),s2=t%60;return `${m}:${String(s2).padStart(2,"0")}`};
@@ -341,6 +343,7 @@ async function hcSync(dates,force){if(!HB||hc.busy)return;hc.busy=true;let n=0;h
  hc.busy=false;saveLog();return n}
 function hcHTML(iso){if(!NATIVE)return "";const S=hc.st;
  if(!S)return `<p class="nt">Conectando con el reloj…</p>`;
+ if(S.err)return `<p class="nt">No pude conectar: ${esc(S.err)}</p><p style="margin:8px 0 0"><button class="btn" data-hc="perm">Conectar con Mi Fitness</button></p>`;
  if(!S.available)return `<p class="nt">Health Connect no está disponible en este celular${S.sdkStatus===2?": actualizalo desde Play Store":""}.</p>`;
  if(!S.anyGranted)return `<p style="margin:8px 0 0"><button class="btn" data-hc="perm">Conectar con Mi Fitness</button></p><p class="nt">Te va a pedir permiso para leer sueño, pulso y entrenamientos. Solo lee: no escribe nada.</p>`;
  return `<p style="margin:8px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn ghost" data-hc="sync">${hc.busy?"Sincronizando…":"Sincronizar reloj"}</button><span class="nt">${esc(hc.msg||"Datos del reloj vía Health Connect")}</span></p>`}
