@@ -159,6 +159,7 @@ const CUESTA=["","","","","","8×30 m al 90%","10×30 m al 90%","10×30 m al 90%
 const PAS=["Pasadas 2×6","Tests (ver abajo)","Pasadas 2×8","Pasadas 2×10","","Pasadas 2×10","Pasadas 2×10","Pasadas 2×10","Pasadas 1×8","Pasadas 2×8","Tests (ver abajo)"];
 
 const GYMWARM=["Entrada en calor","12 min","Bici 5 min, movilidad de cadera y tobillo, equilibrio en una pierna 2×30 s y series de aproximación."];
+const RUNWARM=["Entrada en calor con botines","10 min","Trote 3 min, movilidad dinámica de cadera, isquios y tobillo, y 3 progresivos de 40 m al 60, 75 y 90%."];
 const FIELDWARM=["Entrada en calor con botines","15 min","Trote 3 min, movilidad dinámica, técnica de sprint (A-march, A-skip, wall drill 3×5 c/pierna), pogos 2×10, saltos laterales en una pierna 2×5 y 3 progresivos de 40 m al 60, 75 y 90%."];
 
 const T={
@@ -172,7 +173,8 @@ const T={
   ["Nórdico",NOR[w],"Bajando en 3-5 s; si no aguantás, atajate con las manos."],
   ["Copenhagen",COP[w]+" c/lado","Rodilla apoyada en el banco."],
   ["Rueda abdominal",ACC(w)+"8","Sin arquear la zona lumbar."]]}),
- torsoA:w=>({t:"Torso · Fuerza + bici",k:"gym",p:"Día bajo para las piernas: empuje y tirón pesados, cuello y 20 min de bici suave al final.",ex:[GYMWARM,
+ torsoA:w=>({t:"Técnica de carrera + Torso",k:"gym",p:"Día bajo para las piernas: técnica de carrera suave, después empuje y tirón pesados y cuello.",ex:[GYMWARM,
+  ["Técnica de carrera","15 min","Antes de las pesas, en una cancha o pasillo: A-march, A-skip, B-skip y wall drill 3×5 c/pierna, y 4 rectas de 60 m al 70% cuidando la postura. Suave: el jueves es el día de velocidad."],
   ["Cargada colgado",CLE[w],"Técnica primero. Si la barra se pone lenta, cortás.",1],
   ["Press de banca",BEN[w],"En superserie con el remo.",1,"bn"],
   ["Remo con barra",ROW[w],"Pecho al banco o Pendlay.",1],
@@ -197,14 +199,12 @@ const T={
   ["Touch, seven o juego reducido","30-45 min","Con tu amigo y los que se sumen. Es de intensidad alta, no suave."],
   ["Si no hay gente: pelota bajo fatiga","4×3 min","30 s de burpees o cambios de piso y 30 s de pases contra la pared, 2 min de pausa."],
   ["Movilidad","5 min","Cadera, isquios y tobillo."]]}),
- campoMar:w=>({t:w===1||w===10?"Campo · Tests":"Campo · Contacto y resistencia a la velocidad",k:"campo",p:w===1||w===10?"Sprints y salto con las piernas frescas; el 600 a máxima al final. Ese tiempo es tu 100% para las series.":"Contacto primero, con la técnica fresca; después las series. Si el club entrena ese día, manda el club.",ex:[FIELDWARM,
-  ...(w===1||w===10?[["Vuelo 10 m + sprint 10 y 40 m","2 de cada uno","Grabá con el celu a 60 fps. Anotá el mejor abajo."],["Salto horizontal","3 intentos","Pies juntos, caés quieto."],["600 m a máxima","1","Tu 100%. Con eso la calculadora te da los tiempos de cada semana."],["Tackle y pesca","10 min","Suave, solo técnica."]]:[
-  ["Arranques cortos","4×10 m","Pausa completa: aceleración sin cansarte."],
-  ["Tackle: cambio de altura","4 c/hombro","Bolsa con cinta a 3 alturas. Te cantan la altura y bajás con piernas, no con la espalda."],
-  ["Al piso y a pescar","3+2 c/lado","Caída de pecho, subís directo a la posición de pesca sin pararte."],
-  ["Limpieza de ruck + lucha","3×5 + 4×30 s","Contra bolsa y después con tu amigo: uno intenta llegar al piso, el otro aguanta parado."],
-  ...(RH[w]?[["Secuencias de tercera línea",RH[w],"Al piso y arriba + sprint de 10 m, cada 20 s. 3 min entre series. Así es el partido: esfuerzos seguidos con poca pausa."]]:[]),
-  ...(RV[w]?[["Resistencia a la velocidad",RV[w],"Pausas: 8 min después del 600, 7 después de los 500, 6 entre los últimos. Mirá tus tiempos en la calculadora."]]:[["Pasadas al 70%",PAS[w],"100 m en 17-19 s y 100 m caminando; 3 min entre series."]])]),
+ campoMar:w=>({t:w===1||w===10?"Tests + rugby":"Rugby + resistencia a la velocidad",k:"campo",p:w===1||w===10?"Primero los tests con las piernas frescas; después el rugby. El 600 a máxima es tu 100% para las series.":"Primero el rugby, después las corridas.",ex:[RUNWARM,
+  ...(w===1||w===10?[["Vuelo 10 m + sprint 10 y 40 m","2 de cada uno","Grabá con el celu a 60 fps. Anotá el mejor en Máximos."],["Salto horizontal","3 intentos","Pies juntos, caés quieto."],["600 m a máxima","1","Tu 100%. Con eso la calculadora te da los tiempos de cada semana."]]:[]),
+  ["Rugby","15 min","Los ejercicios que toquen ese día."],
+  ...(w===1||w===10?[]:[
+  ...(RH[w]?[["Secuencias de tercera línea",RH[w],"Al piso y arriba + sprint de 10 m, cada 20 s. 3 min entre series."]]:[]),
+  ...(RV[w]?[["Resistencia a la velocidad",RV[w],"Pausas: 8 min después del 600, 7 después de los 500, 6 entre los últimos. Mirá tus tiempos en Máximos."]]:[["Pasadas al 70%",PAS[w],"100 m en 17-19 s y 100 m caminando; 3 min entre series."]])]),
   ["Movilidad","5 min","Cadera, isquios y tobillo."]]}),
  campoJue:w=>({t:"Campo · Velocidad + intervalos 300",k:"campo",p:"Primero lo rápido con las piernas frescas; después los 300, que son el aeróbico.",ex:[FIELDWARM,
   ["Aceleraciones con distintas salidas","4×20 m","Parado, 3 apoyos, boca abajo y boca arriba. 90 s de pausa."],
@@ -365,11 +365,11 @@ function drawPlan(){
  $("view").innerHTML=c;
 }
 const INFO=[
- ["Velocidad y aceleración",[["Lunes: aceleración","Salidas en caída (desde enero, arrastre con compañero), aceleraciones libres, pliometría y recién ahí la sentadilla."],["Martes: dosis corta","4 arranques de 10 m antes del contacto: práctica sin cansancio."],["Jueves: velocidad máxima","Minivallas, vuelos a fondo y bounds. El acondicionamiento siempre después."],["Pausa completa","2 a 3 min entre sprints. Si cortás las pausas, entrenás resistencia y no velocidad."]]],
+ ["Velocidad y aceleración",[["Lunes: aceleración","Salidas en caída (desde enero, arrastre con compañero), aceleraciones libres, pliometría y recién ahí la sentadilla."],["Miércoles: técnica de carrera","15 min suaves antes del gimnasio: postura y mecánica, sin cansarte para el jueves."],["Jueves: velocidad máxima","Minivallas, vuelos a fondo y bounds. El acondicionamiento siempre después."],["Pausa completa","2 a 3 min entre sprints. Si cortás las pausas, entrenás resistencia y no velocidad."]]],
  ["Fuerza",[["Sentadilla, peso muerto y banca","Suben de 8 repeticiones al 65-70% hasta 4×3 al 87,5% en enero: el tramo que más fuerza máxima construye."],["Banca dos veces","Miércoles pesada y viernes con pausa."],["Sin fallo","1-2 en reserva: la fuerza sube igual y llegás fresco a los sprints."]]],
  ["Resistencia para 80 minutos",[["Sábado: fondo","La base que te recupera entre jugadas."],["Jueves: 300 m","Suben tu techo para correr rápido mucho tiempo."],["Martes: 600-500-400","Aguantar el ácido y seguir rápido."],["Martes: secuencias de tercera línea","Al piso, arriba y sprint cada 20 s. Crece de 2×4 a 4×6."]]],
  ["Las fases",[["Fuerza base · 30/11 al 26/12","6-8 repeticiones, con contacto y velocidad todas las semanas."],["Río · 27/12 al 2/1","Solo correr, y flexiones y abdominales si querés."],["Fuerza y potencia · 4/1 al 24/1","5×5, 4×4 y 4×3 pesados, saltos en profundidad y esfuerzos repetidos."],["Descarga · 25/1 al 31/1","Mitad de las series."],["Potencia y específico · 1/2 al 7/2","La barra vuela y la velocidad al máximo."],["Puesta a punto · 8/2 al 14/2","Menos volumen y tests finales el 9 y el 11/2."]]],
- ["Reglas",[["La reserva pone los kilos","Si te sobran más reps de las que pide la semana, subí 2,5-5 kg la próxima."],["Club primero","Si el club entrena martes o jueves, manda el club."],["Día torcido","Hacé los 3 primeros ejercicios y la prevención."],["RPE","Si con la misma carga sube 2 semanas seguidas, revisá sueño y comida."],["Dolor puntual: cortás","Si no se va en 3-4 días, al kinesiólogo."],["Pádel","Como mucho una vez por semana, mejor el miércoles, nunca antes de lunes o jueves."]]]
+ ["Reglas",[["La reserva pone los kilos","Si te sobran más reps de las que pide la semana, subí 2,5-5 kg la próxima."],["Martes de rugby","15 minutos de lo que toque ese día, antes de las corridas."],["Día torcido","Hacé los 3 primeros ejercicios y la prevención."],["RPE","Si con la misma carga sube 2 semanas seguidas, revisá sueño y comida."],["Dolor puntual: cortás","Si no se va en 3-4 días, al kinesiólogo."],["Pádel","Como mucho una vez por semana, mejor el miércoles, nunca antes de lunes o jueves."]]]
 ];
 /* ---------- GYM: progreso ---------- */
 function liftHistory(lk){
