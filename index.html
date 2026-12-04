@@ -152,10 +152,15 @@ const VMAX=["","4 vuelos","4 vuelos","5 vuelos","","5 vuelos","6 vuelos","6 vuel
 const RESIST=["3×15 m en subida","4×15 m","5×15 m","5×20 m","","5×20 m","4×20 m","4×20 m","2×15 m","3×20 m","3×15 m"];
 const BOUNDS=["","3×20 m","3×30 m","3×30 m","","4×30 m","4×30 m","4×30 m","2×20 m","3×30 m","2×30 m"];
 const COND=["","15-15 · 2×6 min","15-15 · 2×7 min","15-15 · 2×8 min","","Esfuerzos repetidos · 3×6","Esfuerzos repetidos · 4×6","Esfuerzos repetidos · 4×6","15-15 · 1×6 min","Esfuerzos repetidos · 4×8","Esfuerzos repetidos · 2×6"];
-const RV=["","","1×600 + 2×500 + 3×400 al 75%","1×600 + 2×500 + 3×400 al 75%","","1×500 + 2×400 + 3×300 al 80%","1×500 + 2×400 + 3×300 al 80%","1×500 + 2×400 + 3×300 al 80%","1×500 + 2×400 al 75%","2×500 + 3×400 al 85%",""];
-const I300=["","300 m a máxima (test) + 6×300 al 65%","10×300 al 65% · pausa 1:15","","","8×300 al 70% · pausa 1:30","7×300 al 75% · pausa 1:45","7×300 al 75% · pausa 1:45","4×300 al 70% · pausa 1:30","6×300 al 80% · pausa 2:00","300 m a máxima (test) + 3×300 al 85%"];
-const FONDO=["","8 km a 5:15/km (42 min)","8 km a 5:15/km (42 min)","8 km a 5:15/km (42 min)","","6 km a 5:00/km (30 min)","6 km a 5:00/km (30 min)","5 km a 4:45/km (23:45)","5 km suave","5 km a 4:45/km (23:45)","4 km a 4:45/km (19 min)"];
-const CUESTA=["","","","","","8×30 m al 90%","10×30 m al 90%","10×30 m al 90%","5×30 m al 90%","10×30 m al 90%","6×30 m al 90%"];
+function tgtLine(reps,p){const t3=parseT(log.Tt3a),t6=parseT(log.Tt6a);if(!(t3>0))return "Para ver tus tiempos, cargá tu 300 y 600 al 100% en Máximos.";const P3=t3/300,P6=t6>0?t6/600:P3*1.12;const tt=d=>(P3+(P6-P3)*(d-300)/300)*d;return "Tus tiempos: "+reps.map(([d])=>d+" m en "+fmtTT(tt(d)/(p/100))).join(" · ")+"."}
+function parseT(v){v=String(v||"").trim();if(!v)return NaN;const m=v.match(/^(\d+):(\d{1,2}(?:[.,]\d+)?)$/);return m?+m[1]*60+parseFloat(m[2].replace(",",".")):parseFloat(v.replace(",","."))}
+function fmtTT(x){const m=Math.floor(x/60),r=Math.round(x-m*60);return r===60?(m+1)+":00":m+":"+String(r).padStart(2,"0")}
+/* Corridas del club (plan 2026, 3as líneas). Semana del club por semana de la app (0 = no hay). */
+const CW=[0,1,2,3,0,4,5,6,7,8,9];
+const RVC=w=>{const c=CW[w];if(!c)return null;if(c<=3)return{t:"1×600 + 2×500 + 3×400",p:75,reps:[[600,1],[500,2],[400,3]],rec:"8 min después del 600, 7 min después de cada 500 y 6 min entre los 400."};if(c<=6)return{t:"1×500 + 2×400 + 3×300",p:80,reps:[[500,1],[400,2],[300,3]],rec:"8 min después del 500, 7 min después de cada 400 y 6 min entre los 300."};return{t:"2×500 + 3×400",p:85,reps:[[500,2],[400,3]],rec:"7 min después de cada 500 y 6 min entre los 400."}};
+const I3C=w=>{const c=CW[w];if(!c)return null;return c<=2?{n:10,p:65,r:"1:15"}:c<=4?{n:8,p:70,r:"1:30"}:c<=6?{n:7,p:75,r:"1:45"}:c<=8?{n:6,p:80,r:"2:00"}:{n:5,p:85,r:"2:30"}};
+const JUEC=w=>{const c=CW[w];if(!c)return null;return c<=3?{f:"8 km",pace:"5:15"}:c<=5?{f:"6 km",pace:"5:00"}:{cuestas:true,sub:c>=7}};
+const VUE=["","3 vuelos","3 vuelos","4 vuelos","","4 vuelos","4 vuelos","4 vuelos","2 vuelos","4 vuelos","2 vuelos"];
 const PAS=["Pasadas 2×6","Tests (ver abajo)","Pasadas 2×8","Pasadas 2×10","","Pasadas 2×10","Pasadas 2×10","Pasadas 2×10","Pasadas 1×8","Pasadas 2×8","Tests (ver abajo)"];
 
 const GYMWARM=["Entrada en calor","12 min","Bici 5 min, movilidad de cadera y tobillo, equilibrio en una pierna 2×30 s y series de aproximación."];
@@ -166,13 +171,14 @@ const T={
  piernasA:w=>({t:"Aceleración + Piernas",k:"gym",p:"Día alto: sprints, saltos y lo pesado, en ese orden y con las piernas frescas. Los sprints, en una cancha o pista cerca del gym.",ex:[FIELDWARM,
   w>=5?["Arrastre con compañero",(w===8||w===10?"3":"5")+"×15 m","Tu amigo te frena con una toalla o banda en la cintura, sin dejarte frenar del todo. Si estás solo: salidas en caída 4×10 m."]:["Salidas en caída",(w===0?"3":"4")+"×10 m","Parado, te dejás caer hacia adelante y salís cuando estás por perder el equilibrio. Enseña el ángulo de la aceleración. 90 s de pausa."],
   ["Aceleraciones libres",(w===0?"3":"4")+"×15 m","De parado, al 100%. Pasos cortos que se alargan mientras te enderezás. 2 min de pausa."],
+  ...(VUE[w]?[["Velocidad máxima: vuelos",VUE[w],"Después de las aceleraciones: 20 m de envión y 10-20 m a fondo. 3 min de pausa. Si una sale más lenta, cortás."]]:[]),
   ["Pliometría",JMP[w],"Después de los sprints y antes de la sentadilla. Contactos cortos, pausa completa. Si la altura o la distancia baja, cortás."],
   ["Sentadilla trasera",SQ[w],w>=5&&w<=9&&w!==8?"Contraste: 20 s después de cada serie, 1 salto al cajón a fondo.":"",1,"sq"],
   w>=2?["Peso muerto (trap bar)",DL[w],"Con barra hexagonal; si no hay, peso muerto convencional. Empujá el piso, como en el arranque.",1,"dl"]:["Peso muerto rumano",RDL[w],"Bajando en 3 s, espalda neutra.",1],
   ["Búlgaras",BUL[w]+" c/pierna","Con mancuernas.",1],
   ["Nórdico",NOR[w],"Bajando en 3-5 s; si no aguantás, atajate con las manos."],
   ["Copenhagen",COP[w]+" c/lado","Rodilla apoyada en el banco."],
-  ["Rueda abdominal",ACC(w)+"8","Sin arquear la zona lumbar."]]}),
+  ["Zona media","3 vueltas","Rueda abdominal 8, plancha lateral 30 s c/lado y elevación de piernas colgado 10. Sin pausa entre ejercicios."]]}),
  torsoA:w=>({t:"Técnica de carrera + Torso",k:"gym",p:"Día bajo para las piernas: técnica de carrera suave, después empuje y tirón pesados y cuello.",ex:[GYMWARM,
   ["Técnica de carrera","15 min","Antes de las pesas, en una cancha o pasillo: A-march, A-skip, B-skip y wall drill 3×5 c/pierna, y 4 rectas de 60 m al 70% cuidando la postura. Suave: el jueves es el día de velocidad."],
   ["Cargada colgado",CLE[w],"Técnica primero. Si la barra se pone lenta, cortás.",1],
@@ -183,7 +189,9 @@ const T={
   ["Face pull",ACC(w)+"15","Codos altos, pausa atrás."],
   ["Cuello 4 direcciones",ACC(w)+"12","Con disco en arnés o banda; subí de a poco la carga."],
   ["Pallof press",ACC(w)+"10 c/lado",""],
-  ["Bici suave (opcional)","15-20 min","Solo si terminás fresco: ya corrés 3 veces por semana."]]}),
+  ["Vuelos laterales",(w===8||w===10?"2":"3")+"×12-15","La última serie, cerca del fallo.",1],
+  ["Bíceps + tríceps",(w===8||w===10?"2":"3")+"×10-12 + "+(w===8||w===10?"2":"3")+"×10-12","En superserie: curl con barra y tríceps en polea. La última, cerca del fallo.",1],
+  ["Zona media","3 vueltas","Rueda abdominal 8, plancha lateral 30 s c/lado y elevación de piernas colgado 10. Sin pausa entre ejercicios."]]}),
  piernasB:w=>({t:"Potencia y unilateral",k:"gym",p:"Día medio: nada de saltos ni sprints, llega 24 h después del campo fuerte. Rápido y con calidad, no a reventar.",ex:[GYMWARM,
   ["Lanzamientos de balón medicinal",ACC(w)+"5 pecho + "+ACC(w)+"5 rotacional c/lado","Contra la pared, a máxima velocidad. Pasar, hand-off y limpiar."],
   ["Sentadilla frontal",FR[w],"Codos altos, torso derecho.",1,"fr"],
@@ -193,28 +201,28 @@ const T={
   ["Nórdico",NOR[w],"Segunda dosis de la semana."],
   ["Gemelo + sóleo",ACC(w)+"12 + "+ACC(w)+"15","De pie y con rodillas flexionadas: tobillo para acelerar y frenar."],
   ["Cuello 4 direcciones",ACC(w)+"12","Segunda dosis, con disco o banda."],
-  ...(w>=2?[["Peso muerto rumano",(w===8||w===10?"2":"3")+"×8","Liviano, 3 en reserva: cuida los isquios.",1]]:[["Caminata del granjero",ACC(w)+"30 m","Agarre y tronco.",1]])]}),
- resist:w=>({t:"Fondo",k:"run",p:"Carrera continua. El tiempo es por kilómetro. Una vez cada tanto podés cambiarlo por el fartlek del golf (hoyo fuerte, hoyo trote, 30-40 min).",ex:[["Entrada en calor","10 min","Trote suave y movilidad."],["Fondo",FONDO[w],w===8?"Descarga: ritmo de charla.":"Parejo de punta a punta. Si los últimos 2 km se te caen más de 15 s por km, la semana que viene salí un poco más lento."],["Movilidad","5 min","Cadera, isquios y gemelos."]]}),
+  ...(w>=2?[["Peso muerto rumano",(w===8||w===10?"2":"3")+"×8","Liviano, 3 en reserva: cuida los isquios.",1]]:[["Caminata del granjero",ACC(w)+"30 m","Agarre y tronco.",1]]),
+  ["Vuelos laterales",(w===8||w===10?"2":"3")+"×12-15","La última serie, cerca del fallo.",1],
+  ["Curl martillo + tríceps francés",(w===8||w===10?"2":"3")+"×12 + "+(w===8||w===10?"2":"3")+"×10","En superserie.",1],
+  ["Zona media","3 vueltas","Rueda abdominal 8, plancha lateral 30 s c/lado y elevación de piernas colgado 10. Sin pausa entre ejercicios."]]}),
+ resist:w=>T.clubSab(w),
  juego:w=>({t:"Juego · Pelota y acondicionamiento",k:"campo",p:"El acondicionamiento más parecido al partido. Si no conseguís gente, hacé la versión de abajo.",ex:[FIELDWARM,
   ["Touch, seven o juego reducido","30-45 min","Con tu amigo y los que se sumen. Es de intensidad alta, no suave."],
   ["Si no hay gente: pelota bajo fatiga","4×3 min","30 s de burpees o cambios de piso y 30 s de pases contra la pared, 2 min de pausa."],
   ["Movilidad","5 min","Cadera, isquios y tobillo."]]}),
- campoMar:w=>({t:w===1||w===10?"Tests + rugby":"Rugby + resistencia a la velocidad",k:"campo",p:w===1||w===10?"Primero los tests con las piernas frescas; después el rugby. El 600 a máxima es tu 100% para las series.":"Primero el rugby, después las corridas.",ex:[RUNWARM,
-  ...(w===1||w===10?[["Vuelo 10 m + sprint 10 y 40 m","2 de cada uno","Grabá con el celu a 60 fps. Anotá el mejor en Máximos."],["Salto horizontal","3 intentos","Pies juntos, caés quieto."],["600 m a máxima","1","Tu 100%. Con eso la calculadora te da los tiempos de cada semana."]]:[]),
-  ["Rugby","15 min","Los ejercicios que toquen ese día."],
-  ...(w===1||w===10?[]:[
-  ...(RH[w]?[["Secuencias de tercera línea",RH[w],"Al piso y arriba + sprint de 10 m, cada 20 s. 3 min entre series."]]:[]),
-  ...(RV[w]?[["Resistencia a la velocidad",RV[w],"Pausas: 8 min después del 600, 7 después de los 500, 6 entre los últimos. Mirá tus tiempos en Máximos."]]:[["Pasadas al 70%",PAS[w],"100 m en 17-19 s y 100 m caminando; 3 min entre series."]])]),
-  ["Movilidad","5 min","Cadera, isquios y tobillo."]]}),
- campoJue:w=>({t:"Campo · Velocidad + intervalos 300",k:"campo",p:"Primero lo rápido con las piernas frescas; después los 300, que son el aeróbico.",ex:[FIELDWARM,
-  ["Aceleraciones con distintas salidas","4×20 m","Parado, 3 apoyos, boca abajo y boca arriba. 90 s de pausa."],
-  ["Minivallas (wickets)","4 pasadas","6-8 vallas bajas a 1,6-1,9 m: postura alta, rodilla arriba y apoyo debajo de la cadera."],
-  ["Velocidad máxima: vuelos",VMAX[w],"25 m de envión y 10-20 m a fondo. 3 min de pausa. Si una sale más lenta, cortás."],
-  ["Bounds (saltos alternados)",BOUNDS[w],"Zancadas saltadas buscando distancia y apoyo activo."],
-  ["5-10-5","3 c/lado","A fondo, 90 s de pausa."],
-  ["Intervalos 300 m",I300[w],"Todos iguales: si uno se te va más de 3 s, cortás."]]}),
- campoCorto:w=>({t:"Campo corto · Velocidad",k:"campo",p:"Nochebuena: solo lo rápido, 35 minutos y listo.",ex:[FIELDWARM,
-  ["Aceleraciones con distintas salidas","4×20 m",""],["Velocidad máxima","4×40 m",""],["5-10-5","2 c/lado",""]]}),
+ clubMar:w=>{const R=RVC(w);return {t:"Rugby + resistencia a la velocidad",k:"campo",p:"Primero el rugby, después la corrida del club.",ex:[RUNWARM,
+  ["Rugby","20 min","Técnica más que cardio: los ejercicios que toquen ese día."],
+  ["Resistencia a la velocidad",R.t+" al "+R.p+"%",R.rec+" "+tgtLine(R.reps,R.p)],
+  ["Movilidad","5 min","Cadera, isquios y tobillo."]]}},
+ clubJue:w=>{const J=JUEC(w);return J.cuestas?{t:J.sub?"Cuestas + velocidad":"Cuestas",k:"campo",p:"Potencia, técnica de carrera y fuerza específica, como el club.",ex:[FIELDWARM,
+  ["Cuestas","10×30 m al 90%","Toda la cuesta. Buena elevación de rodilla, impulso y acción de brazos. Bajás trotando; si las partís en 2 series, 3-5 min entre series."],
+  ...(J.sub?[["Velocidad submáxima","2×5×60 m al 90-95%","Salida lanzada (5-10 m trotando antes). 90 s entre repeticiones y 10 min entre series."]]:[]),
+  ["Movilidad","5 min","Cadera, isquios y gemelos."]]}:{t:"Fondo",k:"run",p:w===3?"Nochebuena: hacelo a la mañana y listo.":"Carrera continua, como el club. El tiempo es por kilómetro.",ex:[["Entrada en calor","10 min","Trote suave y movilidad."],
+  ["Fondo",J.f+" a "+J.pace+"/km","Parejo de punta a punta. Si los últimos 2 km se te caen, la próxima salí un poco más lento."],
+  ["Movilidad","5 min","Cadera, isquios y gemelos."]]}},
+ clubSab:w=>{const I=I3C(w);return {t:"Intervalos 300 m",k:"run",p:"Aprender a correr a distintas intensidades, como el club.",ex:[RUNWARM,
+  ["Intervalos 300 m",I.n+"×300 al "+I.p+"% · pausa "+I.r,"Todos parecidos: si uno se te va más de 3 s, cortás. "+tgtLine([[300,1]],I.p)],
+  ["Movilidad","5 min","Cadera, isquios y gemelos."]]}},
  trote:w=>({t:"Trote suave",k:"run",p:"En Mendoza. A ritmo de charla.",ex:[["Trote continuo","30-40 min","Podés hablar entero."],["Progresivos","4×80 m","Al final, subiendo hasta el 85%. Caminando de vuelta."]]}),
  fartlek:w=>({t:"Fartlek",k:"run",p:"En Mendoza, antes del casamiento. Corto y listo.",ex:[["Fartlek","25-30 min","1 min fuerte, 2 min trote. Fuerte es que no podés hablar; trote es que sí."],["Copenhagen","2×20 s c/lado","En un banco de plaza."]]}),
  troteDom:w=>({t:"Trote de recuperación",k:"run",p:"Después del casamiento: suelto, sin reloj.",ex:[["Trote suave","30 min","A ritmo de charla. Si estás muy cansado, 20 min alcanza."],["Movilidad","10 min","Cadera, isquios y tobillo."]]}),
@@ -234,17 +242,17 @@ const T={
 /* Semana: 7 días, lunes a domingo */
 const N=null;
 const WEEKS=[
- {tab:"Sem 1",title:"Arranque",info:"Gym de lunes a jueves con 3 series y 3 reps en reserva, y después cuatro días de corrida: viernes y sábado en Mendoza, domingo suave y el lunes 7 la larga. Las aceleraciones del lunes, solo si tenés una cancha cerca.",d:["piernasA","torsoA","piernasB","fullB","trote","fartlek","troteDom"],tags:{4:"Mendoza",5:"Mendoza"}},
- {tab:"Sem 2",title:"Carga",info:"El lunes 7 es la corrida larga. Martes 8: tests y 600 m a máxima. Jueves 10: 300 m a máxima. Esta semana las piernas pesadas van el viernes.",d:["troteLun","campoMar","torsoA","campoJue","piernasA","resist",N],tags:{1:"Tests"}},
- {tab:"Sem 3",title:"Carga fuerte",info:"La semana más pesada del bloque: 1-2 en reserva en los principales.",d:["piernasA","campoMar","torsoA","campoJue","piernasB","resist",N]},
- {tab:"Sem 4",title:"Navidad",info:"Mismo nivel que la semana 3, con el 24 y el 25 acomodados. El domingo 27 viajás.",d:["piernasA","campoMar","torsoA","campoCorto",N,"resist","viaje"],tags:{3:"Nochebuena",4:"Navidad",6:"Río"}},
+ {tab:"Sem 1",title:"Arranque",info:"Gym de lunes a jueves con 3 series y 3 reps en reserva, y después cuatro días de corrida: viernes y sábado en Mendoza, domingo suave y el lunes 7 la larga.",d:["piernasA","torsoA","piernasB","fullB","trote","fartlek","troteDom"],tags:{4:"Mendoza",5:"Mendoza"}},
+ {tab:"Sem 2",title:"Arranca el club",info:"Gimnasio lunes, miércoles y viernes. Martes rugby y resistencia a la velocidad, jueves fondo de 8 km, sábado 10×300.",d:["piernasA","clubMar","torsoA","clubJue","piernasB","clubSab",N]},
+ {tab:"Sem 3",title:"Carga",info:"Igual que la semana pasada, con un poco más de peso: 4×6 en los principales.",d:["piernasA","clubMar","torsoA","clubJue","piernasB","clubSab",N]},
+ {tab:"Sem 4",title:"Navidad",info:"Fondo el jueves 24 a la mañana, viernes 25 libre y el sábado los 300. El domingo 27 viajás.",d:["piernasA","clubMar","torsoA","clubJue",N,"clubSab","viaje"],tags:{3:"Nochebuena",4:"Navidad",6:"Río"}},
  {tab:"Río",title:"Río",info:"Del 27/12 al 2/1: solo correr, y flexiones y abdominales si querés. Es la descarga del bloque: volvés recuperado.",d:["rioTrote",N,"rioArena","rioTrote",N,"viaje",N],tags:{0:"Río",1:"Río",2:"Río",3:"Río",4:"Año nuevo",5:"Vuelta"}},
- {tab:"Sem 6",title:"Fuerza y potencia",info:"Bajan las reps y sube el peso. Saltos en contraste y esfuerzos repetidos con caídas.",d:["piernasA","campoMar","torsoA","campoJue","piernasB","resist",N]},
- {tab:"Sem 7",title:"Fuerza y potencia +",info:"El pico: 4×4 pesado y 4 series de esfuerzos repetidos.",d:["piernasA","campoMar","torsoA","campoJue","piernasB","resist",N]},
- {tab:"Sem 8",title:"Pico de fuerza",info:"La semana más pesada del plan: 4×3 en los principales y 6 vuelos.",d:["piernasA","campoMar","torsoA","campoJue","piernasB","resist",N]},
- {tab:"Sem 9",title:"Descarga",info:"Mitad de las series, mismos ejercicios. Tiene que sobrarte en todo.",d:["piernasA","campoMar","torsoA","campoJue","piernasB","resist",N]},
- {tab:"Sem 10",title:"Potencia y específico",info:"La barra vuela, velocidad al máximo y los esfuerzos repetidos más largos.",d:["piernasA","campoMar","torsoA","campoJue","piernasB","resist",N]},
- {tab:"Sem 11",title:"Puesta a punto",info:"Volumen abajo, intensidad arriba. Martes 9/2 y jueves 11/2: repetís los tests. El 15 arrancás con el club.",d:["piernasA","campoMar","torsoA","campoJue","piernasB","resist",N],tags:{1:"Tests"}}
+ {tab:"Sem 6",title:"Fuerza y potencia",info:"Bajan las reps y sube el peso (5×5). Corridas al 80%: 500/400/300 el martes, fondo de 6 km el jueves.",d:["piernasA","clubMar","torsoA","clubJue","piernasB","clubSab",N]},
+ {tab:"Sem 7",title:"Fuerza y potencia +",info:"4×4 pesado en el gimnasio. Último fondo: desde la semana que viene, cuestas.",d:["piernasA","clubMar","torsoA","clubJue","piernasB","clubSab",N]},
+ {tab:"Sem 8",title:"Pico de fuerza",info:"La semana más pesada del gimnasio: 4×3. Arrancan las cuestas del jueves.",d:["piernasA","clubMar","torsoA","clubJue","piernasB","clubSab",N]},
+ {tab:"Sem 9",title:"Descarga de gimnasio",info:"Mitad de las series en el gimnasio. Las corridas siguen como el club: 85% el martes, cuestas y velocidad el jueves.",d:["piernasA","clubMar","torsoA","clubJue","piernasB","clubSab",N]},
+ {tab:"Sem 10",title:"Potencia",info:"La barra vuela: 3×3 rápido. Corridas al 80-85%.",d:["piernasA","clubMar","torsoA","clubJue","piernasB","clubSab",N]},
+ {tab:"Sem 11",title:"Puesta a punto",info:"Menos volumen en el gimnasio y 5×300 al 85%. El 15 arrancás con el club en tu mejor momento.",d:["piernasA","clubMar","torsoA","clubJue","piernasB","clubSab",N]}
 ];
 const DL=["","","4×5","4×5","","4×4","4×4","4×3","2×5","3×3","2×3"],BP=["","3×5","3×5","3×5","","3×5","3×4","3×4","2×5","3×3","2×4"],RH=["","","2×4","3×4","","3×5","4×5","4×6","2×4","4×6","2×5"];
 const PCT={dl:[0,0,75,77.5,0,80,82.5,87.5,70,85,80],bp:[0,70,75,75,0,77.5,80,82.5,65,80,72.5],sq:[65,70,75,77.5,0,80,85,87.5,70,85,80],bn:[65,70,75,77.5,0,80,85,87.5,70,85,80],fr:[65,70,75,77.5,0,80,80,85,70,80,70],pp:[65,70,75,75,0,80,82.5,85,65,80,75]};
@@ -278,9 +286,9 @@ const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTi
 const fmtN=x=>String(x).replace(".",",");
 const num=v=>parseFloat(String(v||"").replace(",","."));
 
-const TESTDAYS={"2026-12-08":{t:"Tests de velocidad y 600 m",col:"a",ids:["tf","sh","t10","t40","t6"]},"2026-12-10":{t:"Test de 300 m",col:"a",ids:["t3"]},"2027-02-09":{t:"Tests finales de velocidad y 600 m",col:"b",ids:["tf","sh","t10","t40","t6"]},"2027-02-11":{t:"Test final de 300 m",col:"b",ids:["t3"]}};
-const TESTS=[["Vuelo 10 m","25 m de envión y 10 m cronometrados con video. Mide tu velocidad máxima.","tfa","tfb"],["Salto horizontal","Pies juntos, caés quieto. El mejor de 3, en cm.","sha","shb"],["Sprint 10 m","Video con el celu a 60 fps, de salida parado a la línea de 10 m.","t10a","t10b"],["Sprint 40 m","Igual, cronometrado al pasar los 40 m. El mejor de 2.","t40a","t40b"],["600 m a máxima","Al final de los tests del martes. Formato m:ss.","t6a","t6b"],["300 m a máxima","El jueves, antes de los intervalos. Formato m:ss.","t3a","t3b"],["Sentadilla","La serie más pesada de la semana con sus reps y reserva (ej. 140×6, 2 en reserva).","sqa","sqb"],["Banca","Igual que la sentadilla.","bna","bnb"],["Peso","Promedio de 3 mañanas en ayunas.","pa","pb"]];
-const TMAP=Object.fromEntries(TESTS.map(([n,c,a])=>[a.slice(0,-1),[n,c]]));
+const TESTDAYS={};
+const TESTS_OLD=[["Vuelo 10 m","25 m de envión y 10 m cronometrados con video. Mide tu velocidad máxima.","tfa","tfb"],["Salto horizontal","Pies juntos, caés quieto. El mejor de 3, en cm.","sha","shb"],["Sprint 10 m","Video con el celu a 60 fps, de salida parado a la línea de 10 m.","t10a","t10b"],["Sprint 40 m","Igual, cronometrado al pasar los 40 m. El mejor de 2.","t40a","t40b"],["600 m a máxima","Al final de los tests del martes. Formato m:ss.","t6a","t6b"],["300 m a máxima","El jueves, antes de los intervalos. Formato m:ss.","t3a","t3b"],["Sentadilla","La serie más pesada de la semana con sus reps y reserva (ej. 140×6, 2 en reserva).","sqa","sqb"],["Banca","Igual que la sentadilla.","bna","bnb"],["Peso","Promedio de 3 mañanas en ayunas.","pa","pb"]];
+const TMAP=Object.fromEntries(TESTS_OLD.map(([n,c,a])=>[a.slice(0,-1),[n,c]]));
 const toS=v=>{v=String(v||"").trim();if(!v)return NaN;const m=v.match(/^(\d+):(\d{1,2}(?:[.,]\d+)?)$/);return m?+m[1]*60+parseFloat(m[2].replace(",",".")):parseFloat(v.replace(",","."))};
 const fmtT=x=>{const m=Math.floor(x/60),r=Math.round(x-m*60);return r===60?`${m+1}:00`:`${m}:${String(r).padStart(2,"0")}`};
 
@@ -354,7 +362,7 @@ function hcHTML(iso){if(!NATIVE)return "";const S=hc.st;
  return `<p style="margin:8px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn ghost" data-hc="sync">${hc.busy?"Sincronizando…":"Sincronizar reloj"}</button><span class="nt">${esc(hc.msg||"Datos del reloj vía Health Connect")}</span></p>`}
 function paceOf(x){return x.m>200?x.min/(x.m/1000):0}
 function watchHTML(iso,s,w){const X=log["X"+iso];if(!X||!X.length)return "";
- const k=WEEKS[w].d[posOf(iso).i];const tgt=k==="resist"&&FONDO[w]?(FONDO[w].match(/(\d):(\d\d)\/km/)||null):null;
+ const k=WEEKS[w].d[posOf(iso).i];const J=k==="clubJue"?JUEC(w):null;const tgt=J&&J.pace?J.pace.match(/(\d):(\d\d)/):null;
  return `<div class="card"><h3>Lo que registró tu reloj</h3>${X.map(x=>{const p=paceOf(x);let cmp="";
   if(tgt&&p){const tp=+tgt[1]+ +tgt[2]/60,d=p-tp;cmp=`<div class="nt">Objetivo ${tgt[1]}:${tgt[2]}/km · ${d<=0.05?"<b style=color:var(--acc)>cumplido</b>":"te faltaron "+Math.round(d*60)+" s por km"}</div>`}
   return `<div class="meal"><b>${esc(x.t)}</b><p>${mmss(x.min)}${x.m?` · ${fmtN((x.m/1000).toFixed(2))} km`:""}${p?` · ${mmss(p)}/km`:""}${x.hr?` · FC ${Math.round(x.hr)} prom / ${Math.round(x.hm)} máx`:""}</p>${cmp}</div>`}).join("")}</div>`}
@@ -370,11 +378,11 @@ function drawPlan(){
  $("view").innerHTML=c;
 }
 const INFO=[
- ["Velocidad y aceleración",[["Lunes: aceleración","Salidas en caída (desde enero, arrastre con compañero), aceleraciones libres, pliometría y recién ahí la sentadilla."],["Miércoles: técnica de carrera","15 min suaves antes del gimnasio: postura y mecánica, sin cansarte para el jueves."],["Jueves: velocidad máxima","Minivallas, vuelos a fondo y bounds. El acondicionamiento siempre después."],["Pausa completa","2 a 3 min entre sprints. Si cortás las pausas, entrenás resistencia y no velocidad."]]],
- ["Fuerza",[["Sentadilla, peso muerto y banca","Suben de 8 repeticiones al 65-70% hasta 4×3 al 87,5% en enero: el tramo que más fuerza máxima construye."],["Banca dos veces","Miércoles pesada y viernes con pausa."],["Sin fallo","1-2 en reserva: la fuerza sube igual y llegás fresco a los sprints."]]],
- ["Resistencia para 80 minutos",[["Sábado: fondo","La base que te recupera entre jugadas."],["Jueves: 300 m","Suben tu techo para correr rápido mucho tiempo."],["Martes: 600-500-400","Aguantar el ácido y seguir rápido."],["Martes: secuencias de tercera línea","Al piso, arriba y sprint cada 20 s. Crece de 2×4 a 4×6."]]],
- ["Las fases",[["Fuerza base · 30/11 al 26/12","6-8 repeticiones, con contacto y velocidad todas las semanas."],["Río · 27/12 al 2/1","Solo correr, y flexiones y abdominales si querés."],["Fuerza y potencia · 4/1 al 24/1","5×5, 4×4 y 4×3 pesados, saltos en profundidad y esfuerzos repetidos."],["Descarga · 25/1 al 31/1","Mitad de las series."],["Potencia y específico · 1/2 al 7/2","La barra vuela y la velocidad al máximo."],["Puesta a punto · 8/2 al 14/2","Menos volumen y tests finales el 9 y el 11/2."]]],
- ["Reglas",[["La reserva pone los kilos","Si te sobran más reps de las que pide la semana, subí 2,5-5 kg la próxima."],["Martes de rugby","15 minutos de lo que toque ese día, antes de las corridas."],["Día torcido","Hacé los 3 primeros ejercicios y la prevención."],["RPE","Si con la misma carga sube 2 semanas seguidas, revisá sueño y comida."],["Dolor puntual: cortás","Si no se va en 3-4 días, al kinesiólogo."],["Pádel","Como mucho una vez por semana, mejor el miércoles, nunca antes de lunes o jueves."]]]
+ ["Velocidad y aceleración",[["Lunes","Salidas en caída (desde enero, arrastre con compañero), aceleraciones, vuelos a velocidad máxima y pliometría, antes de las pesas y con las piernas frescas."],["Miércoles","Técnica de carrera suave antes del gimnasio."],["Jueves desde enero","Las cuestas del club, que también son aceleración, y en las últimas semanas velocidad submáxima."],["Pausa completa","2 a 3 min entre sprints. Si cortás las pausas, entrenás resistencia y no velocidad."]]],
+ ["Fuerza y potencia",[["Sentadilla, peso muerto y banca","Suben de 8 repeticiones al 65-70% hasta 4×3 al 87,5% en enero, y después la barra vuela."],["Banca dos veces","Miércoles pesada y viernes con pausa."],["Potencia","Pliometría el lunes, cargada el miércoles, balón medicinal y push press."],["Accesorios","Vuelos, bíceps, tríceps y zona media al final de cada día de gimnasio."]]],
+ ["Corridas del club",[["Martes","Resistencia a la velocidad: 600/500/400 al 75%, después 500/400/300 al 80% y al final 500/400 al 85%."],["Jueves","Fondo de 8 km a 5:15/km, después 6 km a 5:00/km. Desde la semana 8, cuestas 10×30 m al 90% y velocidad submáxima."],["Sábado","Intervalos de 300 m: de 10 al 65% hasta 5 al 85%."],["Tus tiempos","Con tu 300 y tu 600 al 100% cargados en Máximos, cada corrida te muestra el tiempo objetivo."]]],
+ ["Las fases",[["Arranque y carga · 30/11 al 26/12","6-8 repeticiones en el gimnasio y las primeras semanas del club."],["Río · 27/12 al 2/1","Solo correr, y flexiones y abdominales si querés."],["Fuerza y potencia · 4/1 al 24/1","5×5, 4×4 y 4×3 pesados, con saltos en profundidad."],["Descarga de gimnasio · 25/1 al 31/1","Mitad de las series; las corridas siguen."],["Potencia · 1/2 al 7/2","La barra vuela."],["Puesta a punto · 8/2 al 14/2","Menos volumen para llegar fresco."]]],
+ ["Reglas",[["La reserva pone los kilos","Si te sobran más reps de las que pide la semana, subí 2,5-5 kg la próxima."],["Martes de rugby","20 minutos de técnica, antes de la corrida."],["Día torcido","Hacé los 3 primeros ejercicios y la prevención."],["Dolor puntual: cortás","Si no se va en 3-4 días, al kinesiólogo."],["Pádel","Como mucho una vez por semana, mejor el miércoles, nunca antes de un lunes."]]]
 ];
 /* ---------- GYM: progreso ---------- */
 function liftHistory(lk){
@@ -396,19 +404,18 @@ function drawProg(){
  const runs=Object.entries(log).filter(([k])=>/^X20/.test(k)).flatMap(([k,a])=>(a||[]).filter(x=>x.m>500).map(x=>({iso:k.slice(1),...x}))).sort((a,b)=>a.iso<b.iso?-1:1);
  if(runs.length)h+=`<div class="card"><h3>Corridas del reloj</h3><table><thead><tr><th>Día</th><th>Km</th><th>Ritmo</th><th>FC</th></tr></thead><tbody>${runs.map(x=>`<tr><td>${fromIso(x.iso).getDate()}/${fromIso(x.iso).getMonth()+1}</td><td>${fmtN((x.m/1000).toFixed(2))}</td><td>${mmss(paceOf(x))}</td><td>${x.hr?Math.round(x.hr):"—"}</td></tr>`).join("")}</tbody></table></div>`;
  if(rp.length)h+=`<div class="card"><h3>RPE promedio por semana</h3>${rp.map(([t,x])=>`<div class="lift"><div class="row"><span>${t}</span><i style="width:${x*10}%"></i><span style="text-align:right">${fmtN(x.toFixed(1))}</span></div></div>`).join("")}</div>`;
- const tr=TESTS.filter(([,, a,b])=>log["T"+a]||log["T"+b]);
- if(tr.length)h+=`<div class="card"><h3>Tests</h3><table><thead><tr><th>Test</th><th>Inicio</th><th>Final</th></tr></thead><tbody>${tr.map(([n,,a,b])=>`<tr><td>${n}</td><td>${esc(log["T"+a]||"—")}</td><td>${esc(log["T"+b]||"—")}</td></tr>`).join("")}</tbody></table></div>`;
+
  if(NATIVE)h+=`<details><summary>Diagnóstico del reloj</summary><div class="dl"><div><b>Estado</b>${esc(JSON.stringify(hc.st||{}))}</div><div><b>Última lectura</b>${(hc.last||[]).map(esc).join("<br>")||"—"}</div><div><b>Mensaje</b>${esc(hc.msg||"—")}</div></div></details>`;
  $("view").innerHTML=h;
 }
 /* ---------- GYM: máximos y tests ---------- */
 function calcHTML(){const t3=toS(log.Tt3a),t6=toS(log.Tt6a);
- if(!(t3>0)||!(t6>0))return `<p class="nt">Cuando cargues tu 300 y tu 600 a máxima, acá aparecen tus tiempos para cada porcentaje.</p>`;
+ if(!(t3>0)||!(t6>0))return `<p class="nt">Cuando cargues tu 300 y tu 600 al 100%, acá aparecen tus tiempos para cada porcentaje.</p>`;
  const p3=t3/300,p6=t6/600,tt=d=>(p3+(p6-p3)*(d-300)/300)*d,P=[65,70,75,80,85];
  return `<div class="scroll"><table><thead><tr><th>Dist.</th>${P.map(x=>`<th>${x}%</th>`).join("")}</tr></thead><tbody>${[300,400,500,600].map(d=>`<tr><td><b>${d}</b></td>${P.map(x=>`<td>${fmtT(tt(d)/(x/100))}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="nt">Los 400 y 500 se estiman entre tu 300 y tu 600.</p>`}
 function drawAj(){
- let h=`<div class="card"><h3>Tus máximos</h3><p class="nt">En la última serie de cada ejercicio de la semana 1, anotá peso, reps y cuántas te quedaban. Con eso se estima tu máximo y la app te sugiere los kilos de cada serie. Recalculalo en la semana 6.</p><div class="scroll"><table><thead><tr><th>Ejercicio</th><th>Kg</th><th>Reps</th><th>Reserva</th><th>Máx.</th></tr></thead><tbody>${LIFTS.map(([k,n])=>`<tr><td>${n.replace(" (trap bar o convencional)","")}</td><td><input class="in" style="width:62px" inputmode="decimal" data-m="M${k}w" value="${esc(log["M"+k+"w"]||"")}" aria-label="Peso ${n}"></td><td><input class="in" style="width:48px" inputmode="numeric" data-m="M${k}r" value="${esc(log["M"+k+"r"]||"")}" aria-label="Reps ${n}"></td><td><input class="in" style="width:48px" inputmode="numeric" data-m="M${k}q" value="${esc(log["M"+k+"q"]||"")}" aria-label="Reserva ${n}"></td><td id="o${k}"><b>${rm(k)?fmtN(r25(rm(k))):"—"}</b></td></tr>`).join("")}</tbody></table></div></div>`;
- h+=`<div class="card"><h3>Tests</h3><p class="nt">Inicio: 8/12 y 10/12. Final: 9/2 y 11/2. Tiempos en m:ss o segundos.</p><table><thead><tr><th>Test</th><th>Inicio</th><th>Final</th></tr></thead><tbody>${TESTS.map(([n,c,a,b])=>`<tr><td>${n}<div class="nt">${c}</div></td><td><input class="in" style="width:70px" data-t="${a}" value="${esc(log["T"+a]||"")}" aria-label="${esc(n)} inicio"></td><td><input class="in" style="width:70px" data-t="${b}" value="${esc(log["T"+b]||"")}" aria-label="${esc(n)} final"></td></tr>`).join("")}</tbody></table></div>`;
+ let h=`<div class="card"><h3>Tus máximos</h3><p class="nt">En la última serie de cada ejercicio de tu primera semana, anotá peso, reps y cuántas te quedaban. Con eso se estima tu máximo y la app te sugiere los kilos de cada serie. Recalculalo en la semana 6.</p><div class="scroll"><table><thead><tr><th>Ejercicio</th><th>Kg</th><th>Reps</th><th>Reserva</th><th>Máx.</th></tr></thead><tbody>${LIFTS.map(([k,n])=>`<tr><td>${n.replace(" (trap bar o convencional)","")}</td><td><input class="in" style="width:62px" inputmode="decimal" data-m="M${k}w" value="${esc(log["M"+k+"w"]||"")}" aria-label="Peso ${n}"></td><td><input class="in" style="width:48px" inputmode="numeric" data-m="M${k}r" value="${esc(log["M"+k+"r"]||"")}" aria-label="Reps ${n}"></td><td><input class="in" style="width:48px" inputmode="numeric" data-m="M${k}q" value="${esc(log["M"+k+"q"]||"")}" aria-label="Reserva ${n}"></td><td id="o${k}"><b>${rm(k)?fmtN(r25(rm(k))):"—"}</b></td></tr>`).join("")}</tbody></table></div></div>`;
+ h+=`<div class="card"><h3>Tu 100% de carrera</h3><p class="nt">El club calcula los tiempos de las series con tu mejor 300 y tu mejor 600 (al 100%). Si los tenés, cargalos acá (m:ss) y cada corrida te muestra el tiempo que tenés que hacer.</p><div class="sets"><label>300 m al 100%<input class="in" style="width:86px" data-t="t3a" value="${esc(log.Tt3a||"")}" aria-label="300 m al 100%"></label><label>600 m al 100%<input class="in" style="width:86px" data-t="t6a" value="${esc(log.Tt6a||"")}" aria-label="600 m al 100%"></label></div></div>`;
  h+=`<div class="card"><h3>Tus tiempos objetivo</h3><div id="calc">${calcHTML()}</div></div>`;
  h+=`<div class="card"><h3>Respaldo</h3><p class="nt">Todo se guarda en este celular, en este navegador. Si borrás los datos de Chrome se pierde: cada tanto copiá el respaldo y pegalo en una nota o mandátelo por WhatsApp.</p><p><button class="btn" data-backup>Copiar respaldo</button></p><textarea id="restore" placeholder="Pegá acá un respaldo para recuperarlo" aria-label="Pegar respaldo"></textarea><p><button class="btn ghost" data-restore>Recuperar respaldo</button></p></div>`;
  $("view").innerHTML=h;
@@ -416,7 +423,7 @@ function drawAj(){
 
 /* ---------- NUTRICIÓN ---------- */
 const DTYPE={fuerte:{n:"Día fuerte",why:"Sprints, campo o corrida larga: los carbohidratos son tu nafta.",p:8,c:10,v:3,g:6,kcal:"≈ 3.500-3.600"},medio:{n:"Día medio",why:"Gimnasio sin mucha corrida.",p:8,c:8,v:3,g:6,kcal:"≈ 3.100-3.200"},libre:{n:"Día libre",why:"Descanso: misma proteína, menos carbohidratos.",p:8,c:6,v:4,g:6,kcal:"≈ 2.700-2.800"}};
-function dayType(iso){const {w,i}=posOf(iso),s=sessionOf(w,i),k=WEEKS[w].d[i];if(!s||s.viaje)return "libre";if(k==="piernasA"||s.k==="campo"||k==="resist"||k==="troteLun")return "fuerte";if(k&&k.startsWith("rio"))return "medio";return "medio"}
+function dayType(iso){const {w,i}=posOf(iso),s=sessionOf(w,i),k=WEEKS[w].d[i];if(!s||s.viaje)return "libre";if(k==="piernasA"||s.k==="campo"||k==="clubJue"||k==="clubSab"||k==="troteLun")return "fuerte";if(k&&k.startsWith("rio"))return "medio";return "medio"}
 const PORC=[["p","Proteína","1 porción = 25 g: 120 g de carne, pollo o pescado cocido (una palma) · 4 huevos · 1 lata de atún · 200 g de yogur griego o queso descremado · 1 scoop de proteína"],["c","Carbohidratos","1 porción = 50 g: 1 taza de arroz o fideos cocidos · 2 papas medianas o 1 batata · 2 panes o 4 rebanadas · 80 g de avena · 2 bananas"],["v","Verduras","1 porción = 1 plato o medio plato grande de verduras o ensalada"],["g","Grasas","1 porción = 10-15 g: 1 cucharada de aceite de oliva · ½ palta · 1 puñado de frutos secos · 30 g de queso"]];
 function mealsFor(t,iso){const {w,i}=posOf(iso),s=sessionOf(w,i);const tr=s&&!s.viaje;
  const cc={fuerte:2,medio:"1-2",libre:1}[t];
