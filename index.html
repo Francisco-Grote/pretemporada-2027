@@ -156,10 +156,10 @@ function tgtLine(reps,p){const t3=parseT(log.Tt3a),t6=parseT(log.Tt6a);if(!(t3>0
 function parseT(v){v=String(v||"").trim();if(!v)return NaN;const m=v.match(/^(\d+):(\d{1,2}(?:[.,]\d+)?)$/);return m?+m[1]*60+parseFloat(m[2].replace(",",".")):parseFloat(v.replace(",","."))}
 function fmtTT(x){const m=Math.floor(x/60),r=Math.round(x-m*60);return r===60?(m+1)+":00":m+":"+String(r).padStart(2,"0")}
 /* Corridas del club (plan 2026, 3as líneas). Semana del club por semana de la app (0 = no hay). */
-const CW=[0,1,2,3,0,4,5,6,7,8,9];
+const CW=[0,1,2,3,4,5,6,7,8,9,0];
 const RVC=w=>{const c=CW[w];if(!c)return null;if(c<=3)return{t:"1×600 + 2×500 + 3×400",p:75,reps:[[600,1],[500,2],[400,3]],rec:"8 min después del 600, 7 min después de cada 500 y 6 min entre los 400."};if(c<=6)return{t:"1×500 + 2×400 + 3×300",p:80,reps:[[500,1],[400,2],[300,3]],rec:"8 min después del 500, 7 min después de cada 400 y 6 min entre los 300."};return{t:"2×500 + 3×400",p:85,reps:[[500,2],[400,3]],rec:"7 min después de cada 500 y 6 min entre los 400."}};
 const I3C=w=>{const c=CW[w];if(!c)return null;return c<=2?{n:10,p:65,r:"1:15"}:c<=4?{n:8,p:70,r:"1:30"}:c<=6?{n:7,p:75,r:"1:45"}:c<=8?{n:6,p:80,r:"2:00"}:{n:5,p:85,r:"2:30"}};
-const JUEC=w=>{const c=CW[w];if(!c)return null;return c<=3?{f:"8 km",pace:"5:15"}:c<=5?{f:"6 km",pace:"5:00"}:{cuestas:true,sub:c>=7}};
+const JUEC=w=>{const c=CW[w];if(!c)return null;return c<=3?{f:"8 km",pace:"5:15"}:c<=6?{f:"6 km",pace:"5:00"}:{f:"5 km",pace:"4:45"}};
 const VUE=["","3 vuelos","3 vuelos","4 vuelos","","4 vuelos","4 vuelos","4 vuelos","2 vuelos","4 vuelos","2 vuelos"];
 const PAS=["Pasadas 2×6","Tests (ver abajo)","Pasadas 2×8","Pasadas 2×10","","Pasadas 2×10","Pasadas 2×10","Pasadas 2×10","Pasadas 1×8","Pasadas 2×8","Tests (ver abajo)"];
 
@@ -210,14 +210,11 @@ const T={
   ["Touch, seven o juego reducido","30-45 min","Con tu amigo y los que se sumen. Es de intensidad alta, no suave."],
   ["Si no hay gente: pelota bajo fatiga","4×3 min","30 s de burpees o cambios de piso y 30 s de pases contra la pared, 2 min de pausa."],
   ["Movilidad","5 min","Cadera, isquios y tobillo."]]}),
- clubMar:w=>{const R=RVC(w);return {t:"Rugby + resistencia a la velocidad",k:"campo",p:"Primero el rugby, después la corrida del club.",ex:[RUNWARM,
-  ["Técnica de rugby","15 min","Los ejercicios que toquen ese día, antes de correr."],
+ clubMar:w=>{const R=RVC(w);return {t:w===4||w===8||w===9?"Resistencia a la velocidad":"Rugby + resistencia a la velocidad",k:"campo",p:"Primero el rugby, después la corrida del club.",ex:[RUNWARM,
+  ...(w===4||w===8||w===9?[]:[["Técnica de rugby","15 min","Los ejercicios que toquen ese día, antes de correr."]]),
   ["Resistencia a la velocidad",R.t+" al "+R.p+"%",R.rec+" "+tgtLine(R.reps,R.p)],
   ["Movilidad","5 min","Cadera, isquios y tobillo."]]}},
- clubJue:w=>{const J=JUEC(w);return J.cuestas?{t:J.sub?"Cuestas + velocidad":"Cuestas",k:"campo",p:"Potencia, técnica de carrera y fuerza específica, como el club.",ex:[FIELDWARM,
-  ["Cuestas","10×30 m al 90%","Toda la cuesta. Buena elevación de rodilla, impulso y acción de brazos. Bajás trotando; si las partís en 2 series, 3-5 min entre series."],
-  ...(J.sub?[["Velocidad submáxima","2×5×60 m al 90-95%","Salida lanzada (5-10 m trotando antes). 90 s entre repeticiones y 10 min entre series."]]:[]),
-  ["Movilidad","5 min","Cadera, isquios y gemelos."]]}:{t:"Fondo",k:"run",p:w===3?"Nochebuena: hacelo a la mañana y listo.":"Carrera continua, como el club. El tiempo es por kilómetro.",ex:[["Entrada en calor","10 min","Trote suave y movilidad."],
+ clubJue:w=>{const J=JUEC(w);return {t:"Fondo",k:"run",p:w===3?"Nochebuena: hacelo a la mañana y listo.":"Carrera continua, como el club. El tiempo es por kilómetro.",ex:[["Entrada en calor","10 min","Trote suave y movilidad."],
   ["Fondo",J.f+" a "+J.pace+"/km","Parejo de punta a punta. Si los últimos 2 km se te caen, la próxima salí un poco más lento."],
   ["Movilidad","5 min","Cadera, isquios y gemelos."]]}},
  clubSab:w=>{const I=I3C(w);return {t:"Intervalos 300 m",k:"run",p:"Aprender a correr a distintas intensidades, como el club.",ex:[RUNWARM,
@@ -236,35 +233,75 @@ const T={
   ["Copenhagen","2×20 s c/lado",""],
   ["Cuello 4 direcciones","2×12","Con disco o banda."],
   ["Rueda abdominal","3×8",""]]}),
- rioTrote:w=>({t:"Río · Trote + flexiones y abs",k:"run",p:"Vacaciones: solo correr, y flexiones y abdominales si tenés ganas.",ex:[["Trote suave","30-40 min","Por la rambla, a ritmo de charla."],["Flexiones","3×15","Opcional."],["Abdominales","3×20","Opcional: crunch, plancha o elevación de piernas."]]}),
- rioArena:w=>({t:"Río · Piques en la arena",k:"run",p:"Para no perder la chispa. Corto y a disfrutar.",ex:[["Trote suave","10 min","Entrada en calor."],["Piques en arena","6×20 m","Al 90%, caminando de vuelta."],["Flexiones","3×15","Opcional."],["Abdominales","3×20","Opcional."]]})
+ vel:w=>{const c=CW[w];return {t:"Velocidad y pliometría",k:"campo",p:"Segunda sesión de velocidad de la semana, con las piernas frescas. Corto y de calidad: pausa completa en todo.",ex:[FIELDWARM,
+  ...(c>=6?[["Cuestas (complementario del club)","10×30 m al 90%","Si vas a la cuesta del club. Si no, arrastre con compañero 5×15 m o salidas en caída 4×10 m."]]:[["Salidas en caída","4×10 m","Te dejás caer y salís cuando estás por perder el equilibrio. 90 s de pausa."]]),
+  ["Aceleraciones","4×20 m","De parado, en 3 apoyos y boca abajo. 2 min de pausa."],
+  ...(c>=7?[["Velocidad submáxima (club)","2×5×60 m al 90-95%","Salida lanzada. 90 s entre repeticiones y 10 min entre series."]]:[["Velocidad máxima: vuelos","3 vuelos","20 m de envión y 20 m a fondo. 3 min de pausa."]]),
+  ["Bounds + saltos en una pierna",(BOUNDS[w]||"3×20 m")+" + 3×3 c/pierna","Después de los sprints. Apoyo activo, caés quieto."],
+  ["Nórdico","2×5","Tercera dosis corta de la semana."]]}},
+ torso2:w=>({t:"Torso 2 + brazos",k:"gym",p:"Segundo turno: torso y brazos sin tocar las piernas, que ya corrieron a la mañana.",ex:[GYMWARM,
+  ["Press inclinado con mancuernas","4×8","1-2 en reserva.",1],
+  ["Dominadas supinas o jalón","4×8","",1],
+  ["Fondos","3×8-12","Con lastre si te sobran.",1],
+  ["Remo con mancuerna","3×10 c/brazo","",1],
+  ["Vuelos laterales","3×12-15","La última, cerca del fallo.",1],
+  ["Curl con barra + tríceps en polea","3×10 + 3×12","En superserie.",1],
+  ["Encogimientos","3×10","Trapecios para el contacto.",1],
+  ["Cuello 4 direcciones","2×12","Con disco o banda."],
+  ["Copenhagen","2×25 s c/lado",""]]}),
+ mxA:w=>({t:"México · Fuerza y velocidad A",k:"gym",p:"Mantener la fuerza y la chispa de viaje. Si el hotel tiene gimnasio, con barra; si no, la versión sin barra.",ex:[GYMWARM,
+  ["Aceleraciones","4×15 m","En un parque, playa o calle tranquila. 2 min de pausa."],
+  ["Saltos","Horizontal 3×3 + al cajón o escalón 3×3","Caés quieto."],
+  ["Sentadilla","3×5 al 80%","Sin barra: búlgaras con mancuernas o mochila 4×8 c/pierna, pesadas.",1,"sq"],
+  ["Press de banca","3×5 al 80%","Sin banco: flexiones con mochila 4×10.",1,"bn"],
+  ["Dominadas","3×6","",1],
+  ["Nórdico","3×5","Con alguien que te agarre los talones o enganchando los pies bajo un sillón."],
+  ZMX]}),
+ mxB:w=>({t:"México · Fuerza y prevención B",k:"gym",p:"Cadena posterior, hombros y prevención."+(w===9?" Y un Bronco de práctica para aprender los giros.":""),ex:[GYMWARM,
+  ["Peso muerto o hip thrust","3×5 al 80% o 3×8","Sin barra: puente de glúteo a una pierna con peso 3×12 c/pierna.",1],
+  ["Press militar","3×6","Sin barra: flexiones en pica 3×10.",1],
+  ["Remo","3×10","Con mancuerna, polea o banda.",1],
+  ["Copenhagen","3×25 s c/lado",""],
+  ["Cuello 4 direcciones","2×12",""],
+  ["Vuelos + bíceps + tríceps","3×12 de cada uno","En circuito.",1],
+  ...(w===9?[["Bronco de práctica","1, al 85%","20, 40 y 60 m ida y vuelta = 1 serie; 5 series seguidas (1.200 m). Practicá los giros bajos y anotá el tiempo."]]:[]),
+  ZMX]}),
+ activ:w=>({t:"Activación",k:"gym",p:"Volviste de México: algo corto para despertar las piernas antes del PF y del club.",ex:[GYMWARM,
+  ["Aceleraciones","4×15 m","Al 90%."],["Saltos al cajón","3×3",""],["Sentadilla","3×3 al 75%","Rápida.",1,"sq"],["Press de banca","3×3 al 75%","",1,"bn"],["Nórdico","2×4",""]]}),
+ pf:w=>({t:"Trabajo con el PF",k:"campo",p:"Lo que defina el preparador físico.",ex:[["Trabajo del club","—","Lo que te toque. Andá descansado."]]}),
+ vuelta:w=>({t:"Vuelta al entrenamiento",k:"campo",p:"Arrancás con el club. Llegás fuerte, rápido y con las corridas hechas.",ex:[["Entrenamiento del club","—","A disfrutar."]]}),
+ rioDom:w=>T.clubSab(w),
+ rioTrote:w=>({t:"Río · Trote suave (opcional)",k:"run",p:"Opcional: trote suave y, si tenés ganas, flexiones y abdominales.",ex:[["Trote suave","30-40 min","Por la rambla, a ritmo de charla."],["Flexiones","3×15","Opcional."],["Abdominales","3×20","Opcional: crunch, plancha o elevación de piernas."]]}),
+ rioArena:w=>({t:"Río · Piques en la arena (opcional)",k:"run",p:"Opcional, para no perder la chispa. Corto y a disfrutar.",ex:[["Trote suave","10 min","Entrada en calor."],["Piques en arena","6×20 m","Al 90%, caminando de vuelta."],["Flexiones","3×15","Opcional."],["Abdominales","3×20","Opcional."]]})
 };
 /* Semana: 7 días, lunes a domingo */
 const N=null;
+const ZMX=["Zona media","3 vueltas","Plancha 45 s, plancha lateral 30 s c/lado y dead bug 10 c/lado."];
 const WEEKS=[
- {tab:"Sem 1",title:"Arranque",info:"Gym de lunes a jueves con 3 series y 3 reps en reserva, y después cuatro días de corrida: viernes y sábado en Mendoza, domingo suave y el lunes 7 la larga.",d:["piernasA","torsoA","piernasB","fullB","trote","fartlek","troteDom"],tags:{4:"Mendoza",5:"Mendoza"}},
- {tab:"Sem 2",title:"Arranca el club",info:"Semana corrida un día: el lunes fue pádel. Las corridas del club van martes, jueves y sábado; el gimnasio pasa a miércoles, viernes y domingo. El domingo es torso, así llegás con las piernas frescas al lunes 14.",d:[N,"clubMar","piernasA","clubJue","piernasB","clubSab","torsoA"],tags:{0:"Pádel"}},
- {tab:"Sem 3",title:"Carga",info:"Igual que la semana pasada, con un poco más de peso: 4×6 en los principales.",d:["piernasA","clubMar","torsoA","clubJue","piernasB","clubSab",N]},
- {tab:"Sem 4",title:"Navidad",info:"Fondo el jueves 24 a la mañana, viernes 25 libre y el sábado los 300. El domingo 27 viajás.",d:["piernasA","clubMar","torsoA","clubJue",N,"clubSab","viaje"],tags:{3:"Nochebuena",4:"Navidad",6:"Río"}},
- {tab:"Río",title:"Río",info:"Del 27/12 al 2/1: solo correr, y flexiones y abdominales si querés. Es la descarga del bloque: volvés recuperado.",d:["rioTrote",N,"rioArena","rioTrote",N,"viaje",N],tags:{0:"Río",1:"Río",2:"Río",3:"Río",4:"Año nuevo",5:"Vuelta"}},
- {tab:"Sem 6",title:"Fuerza y potencia",info:"Bajan las reps y sube el peso (5×5). Corridas al 80%: 500/400/300 el martes, fondo de 6 km el jueves.",d:["piernasA","clubMar","torsoA","clubJue","piernasB","clubSab",N]},
- {tab:"Sem 7",title:"Fuerza y potencia +",info:"4×4 pesado en el gimnasio. Último fondo: desde la semana que viene, cuestas.",d:["piernasA","clubMar","torsoA","clubJue","piernasB","clubSab",N]},
- {tab:"Sem 8",title:"Pico de fuerza",info:"La semana más pesada del gimnasio: 4×3. Arrancan las cuestas del jueves.",d:["piernasA","clubMar","torsoA","clubJue","piernasB","clubSab",N]},
- {tab:"Sem 9",title:"Descarga de gimnasio",info:"Mitad de las series en el gimnasio. Las corridas siguen como el club: 85% el martes, cuestas y velocidad el jueves.",d:["piernasA","clubMar","torsoA","clubJue","piernasB","clubSab",N]},
- {tab:"Sem 10",title:"Potencia",info:"La barra vuela: 3×3 rápido. Corridas al 80-85%.",d:["piernasA","clubMar","torsoA","clubJue","piernasB","clubSab",N]},
- {tab:"Sem 11",title:"Puesta a punto",info:"Menos volumen en el gimnasio y 5×300 al 85%. El 15 arrancás con el club en tu mejor momento.",d:["piernasA","clubMar","torsoA","clubJue","piernasB","clubSab",N]}
+ {tab:"Previa",title:"Arranque",info:"Gym de lunes a jueves con 3 series y 3 reps en reserva, y después cuatro días de corrida: viernes y sábado en Mendoza, domingo suave.",d:["piernasA","torsoA","piernasB","fullB","trote","fartlek","troteDom"],tags:{4:"Mendoza",5:"Mendoza"}},
+ {tab:"Sem 1",title:"Arranca el club",info:"Semana corrida un día porque el lunes fue pádel: corridas del club martes, jueves y sábado; gimnasio miércoles, viernes y domingo (torso, para llegar fresco al lunes).",d:[N,"clubMar","piernasA","clubJue","piernasB","clubSab","torsoA"],tags:{0:"Pádel"}},
+ {tab:"Sem 2",title:"Primer doble turno",info:"Miércoles y jueves doble turno: el miércoles a la tarde velocidad y pliometría, el jueves a la tarde torso y brazos. El viernes 18, turno simple.",d:["piernasA","clubMar",["torsoA","vel"],["clubJue","torso2"],"piernasB","clubSab",N],tags:{2:"Doble",3:"Doble"}},
+ {tab:"Sem 3",title:"Navidad",info:"Turno simple por las fiestas: fondo el jueves 24 a la mañana, viernes 25 libre y el sábado los 300. El domingo 27 viajás.",d:["piernasA","clubMar","torsoA","clubJue",N,"clubSab","viaje"],tags:{3:"Nochebuena",4:"Navidad",6:"Río"}},
+ {tab:"Río",title:"Río",info:"Sin gimnasio. Las tres corridas del club, que son lo que importa: martes 500/400/300 al 80%, jueves 31 fondo de 6 km a la mañana y los 300 el domingo 3 cuando volvés. Lunes y miércoles, opcional.",d:["rioTrote","clubMar","rioArena","clubJue",N,"viaje","rioDom"],tags:{0:"Río",1:"Río",2:"Río",3:"Río",4:"Año nuevo",5:"Vuelta"}},
+ {tab:"Sem 5",title:"Fuerza y potencia",info:"5×5 pesado. Jueves y viernes doble turno: jueves a la tarde torso y brazos, viernes a la mañana velocidad y a la tarde potencia.",d:["piernasA","clubMar","torsoA",["clubJue","torso2"],["vel","piernasB"],"clubSab",N],tags:{3:"Doble",4:"Doble"}},
+ {tab:"Sem 6",title:"Fuerza y potencia +",info:"4×4 pesado. Mismos dobles turnos de jueves y viernes. Arrancan las cuestas del club, si podés ir.",d:["piernasA","clubMar","torsoA",["clubJue","torso2"],["vel","piernasB"],"clubSab",N],tags:{3:"Doble",4:"Doble"}},
+ {tab:"Sem 7",title:"Pico antes de México",info:"La semana más pesada: 4×3. Jueves doble turno; el viernes 22 viajás y el sábado hacés los 300 en México.",d:["piernasA","clubMar","torsoA",["clubJue","torso2"],"viaje","clubSab",N],tags:{3:"Doble",4:"México",5:"México",6:"México"}},
+ {tab:"Sem 8",title:"México",info:"Las corridas del club donde estés, con el GPS del reloj. Dos sesiones de fuerza de viaje para mantener lo ganado.",d:["mxA","clubMar","mxB","clubJue","mxA","clubSab",N],tags:{0:"México",1:"México",2:"México",3:"México",4:"México",5:"México",6:"México"}},
+ {tab:"Sem 9",title:"México",info:"Últimas corridas del club al 85%. Un Bronco de práctica el miércoles para aprender los giros.",d:["mxA","clubMar","mxB","clubJue","mxA","clubSab",N],tags:{0:"México",1:"México",2:"México",3:"México",4:"México",5:"México",6:"México"}},
+ {tab:"Sem 10",title:"Vuelta",info:"Volvés el lunes 8. Martes activación, miércoles 10 lo que defina el PF y jueves 11 vuelta al entrenamiento.",d:["viaje","activ","pf","vuelta",N,N,N],tags:{0:"Vuelta",3:"Club"}}
 ];
 const DL=["","","4×5","4×5","","4×4","4×4","4×3","2×5","3×3","2×3"],BP=["","3×5","3×5","3×5","","3×5","3×4","3×4","2×5","3×3","2×4"],RH=["","","2×4","3×4","","3×5","4×5","4×6","2×4","4×6","2×5"];
-const PCT={dl:[0,0,75,77.5,0,80,82.5,87.5,70,85,80],bp:[0,70,75,75,0,77.5,80,82.5,65,80,72.5],sq:[65,70,75,77.5,0,80,85,87.5,70,85,80],bn:[65,70,75,77.5,0,80,85,87.5,70,85,80],fr:[65,70,75,77.5,0,80,80,85,70,80,70],pp:[65,70,75,75,0,80,82.5,85,65,80,75]};
+const PCT={dl:[0,0,75,77.5,0,80,82.5,87.5,70,85,80],bp:[0,70,75,75,0,77.5,80,82.5,65,80,72.5],sq:[65,70,75,77.5,0,80,85,87.5,80,80,75],bn:[65,70,75,77.5,0,80,85,87.5,80,80,75],fr:[65,70,75,77.5,0,80,80,85,70,80,70],pp:[65,70,75,75,0,80,82.5,85,65,80,75]};
 const LIFTS=[["sq","Sentadilla trasera"],["dl","Peso muerto (trap bar o convencional)"],["bn","Press de banca"],["fr","Sentadilla frontal"],["pp","Push press"]];
 const rm=k=>{if(k==="bp")k="bn";const w=parseFloat(String(log["M"+k+"w"]||"").replace(",",".")),r=parseFloat(log["M"+k+"r"]),q=parseFloat(log["M"+k+"q"]||0);return w>0&&r>0?w*(1+(r+(q||0))/30):0};
 const r25=x=>Math.round(x/2.5)*2.5;
 function loadLine(k,sr,w){const p=PCT[k][w];if(!p)return "";const n=parseInt(sr)||1;const ps=Array.from({length:n},(_,i)=>i===0?p-5:p);const M=rm(k);
  return `<div class="ld">${ps.map(x=>String(x).replace(".",",")+"%").join(" · ")}${M?`<br><b>${ps.map(x=>String(r25(M*x/100)).replace(".",",")).join(" · ")} kg</b>`:` <span class="nt">(cargá tus máximos para ver los kilos)</span>`}</div>`}
-const sessionOf=(w,i)=>{const k=WEEKS[w].d[i];if(!k)return null;if(k==="viaje")return{viaje:true};return T[k](w)};
+const sessionOf=(w,i)=>{const k=WEEKS[w].d[i];if(!k)return null;if(k==="viaje")return{viaje:true};if(Array.isArray(k)){const a=T[k[0]](w),b=T[k[1]](w);return {t:a.t+" · "+b.t,k:a.k,p:"Doble turno. Mañana: "+a.t+". Tarde: "+b.t+".",ex:[...a.ex,["— Turno tarde: "+b.t,"",b.p],...b.ex.map(e=>["Tarde · "+e[0],...e.slice(1)])]}}return T[k](w)};
+const isSep=e=>String(e[0]).startsWith("— ");
 const slug=n=>String(n).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-");
 const key=(iso,j,n)=>n!=null?iso+"#"+slug(n):iso+"#"+j;
-const dayDone=(w,i)=>{const s=sessionOf(w,i);if(!s||s.viaje)return false;const iso=isoOf(dayDate(w,i));return s.ex.every((e,j)=>log[key(iso,j,e[0])]?.c)};
+const dayDone=(w,i)=>{const s=sessionOf(w,i);if(!s||s.viaje)return false;const iso=isoOf(dayDate(w,i));return s.ex.filter(e=>!isSep(e)).every((e,j)=>log[key(iso,j,e[0])]?.c)};
 
 /* ---------- estado ---------- */
 const $=id=>document.getElementById(id);
@@ -299,6 +336,7 @@ const NAVS={gym:[["hoy","Hoy"],["plan","Plan"],["prog","Progreso"],["aj","Máxim
 /* ---------- GYM: día ---------- */
 function setsOf(sr){const n=parseInt(sr);return n>0&&n<9?n:1}
 function exHTML(e,j,iso,w){
+ if(isSep(e))return `<h2 class="sec" style="font-size:24px;margin:18px 0 4px">${esc(e[0].slice(2))}</h2><p class="nt" style="margin:0 0 10px">${e[2]||""}</p>`;
  const [n,sr,nt,kg,lk]=e,k=key(iso,j,n),v=log[k]||{};const kgs=Array.isArray(v.kg)?v.kg:(v.kg?[v.kg]:[]);
  let sets="";
  if(kg){const n2=setsOf(sr),p=lk&&PCT[lk]?PCT[lk][w]:0,M=lk?rm(lk):0;
@@ -317,7 +355,7 @@ function drawHoy(){
  if(!s){h+=`<div class="libre"><b>Día libre</b>Descansá. Dormí bien y comé la proteína igual.</div>`+watchHTML(iso,null,w)}
  else if(s.viaje){h+=`<div class="libre"><b>Viaje</b>${iso<"2027-01-01"?"Te vas a Río. Disfrutá.":"Volvés de Río. Mañana se retoma."}</div>`}
  else{
-  let tot=s.ex.length,done=s.ex.filter((e,j)=>log[key(iso,j,e[0])]?.c).length;
+  const real=s.ex.filter(e=>!isSep(e));let tot=real.length,done=real.filter((e,j)=>log[key(iso,j,e[0])]?.c).length;
   h+=`<div class="hero"><div class="k">${s.k==="gym"?"Gimnasio":s.k==="campo"?"Campo":"Correr"}</div><h2>${s.t}</h2><p>${s.p}</p><div class="meta"><div class="bar"><span style="width:${done/tot*100}%"></span></div><small>${done}/${tot}</small><input class="rpe" inputmode="numeric" placeholder="RPE 1-10" data-rpe="${iso}" value="${esc(log[iso+"#rpe"]?.kg||"")}" aria-label="RPE de la sesión"></div></div>`;
   if(td)h+=testHTML(td);
   h+=watchHTML(iso,s,w);
@@ -378,10 +416,10 @@ function drawPlan(){
  $("view").innerHTML=c;
 }
 const INFO=[
- ["Velocidad y aceleración",[["Lunes","Salidas en caída (desde enero, arrastre con compañero), aceleraciones, vuelos a velocidad máxima y pliometría, antes de las pesas y con las piernas frescas."],["Miércoles","Técnica de carrera suave antes del gimnasio."],["Jueves desde enero","Las cuestas del club, que también son aceleración, y en las últimas semanas velocidad submáxima."],["Pausa completa","2 a 3 min entre sprints. Si cortás las pausas, entrenás resistencia y no velocidad."]]],
+ ["Velocidad y aceleración",[["Lunes","Salidas en caída (desde enero, arrastre con compañero), aceleraciones, vuelos a velocidad máxima y pliometría, antes de las pesas y con las piernas frescas."],["Miércoles","Técnica de carrera suave antes del gimnasio."],["Viernes a la mañana (doble turno)","Segunda sesión de velocidad y pliometría. Desde enero entran las cuestas y la velocidad submáxima del club."],["Pausa completa","2 a 3 min entre sprints. Si cortás las pausas, entrenás resistencia y no velocidad."]]],
  ["Fuerza y potencia",[["Sentadilla, peso muerto y banca","Suben de 8 repeticiones al 65-70% hasta 4×3 al 87,5% en enero, y después la barra vuela."],["Banca dos veces","Miércoles pesada y viernes con pausa."],["Potencia","Pliometría el lunes, cargada el miércoles, balón medicinal y push press."],["Accesorios","Vuelos, bíceps, tríceps y zona media al final de cada día de gimnasio."]]],
- ["Corridas del club",[["Martes","Resistencia a la velocidad: 600/500/400 al 75%, después 500/400/300 al 80% y al final 500/400 al 85%."],["Jueves","Fondo de 8 km a 5:15/km, después 6 km a 5:00/km. Desde la semana 8, cuestas 10×30 m al 90% y velocidad submáxima."],["Sábado","Intervalos de 300 m: de 10 al 65% hasta 5 al 85%."],["Tus tiempos","Con tu 300 y tu 600 al 100% cargados en Máximos, cada corrida te muestra el tiempo objetivo."]]],
- ["Las fases",[["Arranque y carga · 30/11 al 26/12","6-8 repeticiones en el gimnasio y las primeras semanas del club."],["Río · 27/12 al 2/1","Solo correr, y flexiones y abdominales si querés."],["Fuerza y potencia · 4/1 al 24/1","5×5, 4×4 y 4×3 pesados, con saltos en profundidad."],["Descarga de gimnasio · 25/1 al 31/1","Mitad de las series; las corridas siguen."],["Potencia · 1/2 al 7/2","La barra vuela."],["Puesta a punto · 8/2 al 14/2","Menos volumen para llegar fresco."]]],
+ ["Corridas del club",[["Martes","Resistencia a la velocidad: 600/500/400 al 75%, después 500/400/300 al 80% y al final 500/400 al 85%."],["Jueves","Fondo: 8 km a 5:15/km, después 6 km a 5:00/km y al final 5 km a 4:45/km."],["Sábado","Intervalos de 300 m: de 10 al 65% hasta 5 al 85%."],["Tus tiempos","Con tu 300 y tu 600 al 100% cargados en Máximos, cada corrida te muestra el tiempo objetivo."]]],
+ ["Las fases",[["Arranque · 7/12 al 26/12","8-6 repeticiones, las primeras semanas del club y el primer doble turno."],["Río · 27/12 al 3/1","Sin gimnasio; las tres corridas del club."],["Fuerza y potencia · 4/1 al 21/1","5×5, 4×4 y 4×3 pesados, con dobles turnos jueves y viernes."],["México · 22/1 al 8/2","Corridas del club y fuerza de viaje para mantener."],["Vuelta · 9/2 al 11/2","Activación, trabajo con el PF y vuelta al club."]]],
  ["Reglas",[["La reserva pone los kilos","Si te sobran más reps de las que pide la semana, subí 2,5-5 kg la próxima."],["Martes de rugby","15 minutos de técnica, antes de la corrida."],["Día torcido","Hacé los 3 primeros ejercicios y la prevención."],["Dolor puntual: cortás","Si no se va en 3-4 días, al kinesiólogo."],["Pádel","Como mucho una vez por semana, mejor el miércoles, nunca antes de un lunes."]]]
 ];
 /* ---------- GYM: progreso ---------- */
@@ -423,7 +461,7 @@ function drawAj(){
 
 /* ---------- NUTRICIÓN ---------- */
 const DTYPE={fuerte:{n:"Día fuerte",why:"Sprints, campo o corrida larga: los carbohidratos son tu nafta.",p:8,c:10,v:3,g:6,kcal:"≈ 3.500-3.600"},medio:{n:"Día medio",why:"Gimnasio sin mucha corrida.",p:8,c:8,v:3,g:6,kcal:"≈ 3.100-3.200"},libre:{n:"Día libre",why:"Descanso: misma proteína, menos carbohidratos.",p:8,c:6,v:4,g:6,kcal:"≈ 2.700-2.800"}};
-function dayType(iso){const {w,i}=posOf(iso),s=sessionOf(w,i),k=WEEKS[w].d[i];if(!s||s.viaje)return "libre";if(k==="piernasA"||s.k==="campo"||k==="clubJue"||k==="clubSab"||k==="troteLun")return "fuerte";if(k&&k.startsWith("rio"))return "medio";return "medio"}
+function dayType(iso){const {w,i}=posOf(iso),s=sessionOf(w,i),k0=WEEKS[w].d[i],k=Array.isArray(k0)?k0[0]:k0;if(!s||s.viaje)return "libre";if(k==="piernasA"||s.k==="campo"||k==="clubJue"||k==="clubSab"||k==="troteLun")return "fuerte";if(k&&k.startsWith("rio"))return "medio";return "medio"}
 const PORC=[["p","Proteína","1 porción = 25 g: 120 g de carne, pollo o pescado cocido (una palma) · 4 huevos · 1 lata de atún · 200 g de yogur griego o queso descremado · 1 scoop de proteína"],["c","Carbohidratos","1 porción = 50 g: 1 taza de arroz o fideos cocidos · 2 papas medianas o 1 batata · 2 panes o 4 rebanadas · 80 g de avena · 2 bananas"],["v","Verduras","1 porción = 1 plato o medio plato grande de verduras o ensalada"],["g","Grasas","1 porción = 10-15 g: 1 cucharada de aceite de oliva · ½ palta · 1 puñado de frutos secos · 30 g de queso"]];
 function mealsFor(t,iso){const {w,i}=posOf(iso),s=sessionOf(w,i);const tr=s&&!s.viaje;
  const cc={fuerte:2,medio:"1-2",libre:1}[t];
