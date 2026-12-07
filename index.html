@@ -211,7 +211,7 @@ const T={
   ["Si no hay gente: pelota bajo fatiga","4×3 min","30 s de burpees o cambios de piso y 30 s de pases contra la pared, 2 min de pausa."],
   ["Movilidad","5 min","Cadera, isquios y tobillo."]]}),
  clubMar:w=>{const R=RVC(w);return {t:"Rugby + resistencia a la velocidad",k:"campo",p:"Primero el rugby, después la corrida del club.",ex:[RUNWARM,
-  ["Rugby","20 min","Técnica más que cardio: los ejercicios que toquen ese día."],
+  ["Técnica de rugby","15 min","Los ejercicios que toquen ese día, antes de correr."],
   ["Resistencia a la velocidad",R.t+" al "+R.p+"%",R.rec+" "+tgtLine(R.reps,R.p)],
   ["Movilidad","5 min","Cadera, isquios y tobillo."]]}},
  clubJue:w=>{const J=JUEC(w);return J.cuestas?{t:J.sub?"Cuestas + velocidad":"Cuestas",k:"campo",p:"Potencia, técnica de carrera y fuerza específica, como el club.",ex:[FIELDWARM,
@@ -243,7 +243,7 @@ const T={
 const N=null;
 const WEEKS=[
  {tab:"Sem 1",title:"Arranque",info:"Gym de lunes a jueves con 3 series y 3 reps en reserva, y después cuatro días de corrida: viernes y sábado en Mendoza, domingo suave y el lunes 7 la larga.",d:["piernasA","torsoA","piernasB","fullB","trote","fartlek","troteDom"],tags:{4:"Mendoza",5:"Mendoza"}},
- {tab:"Sem 2",title:"Arranca el club",info:"Gimnasio lunes, miércoles y viernes. Martes rugby y resistencia a la velocidad, jueves fondo de 8 km, sábado 10×300.",d:["piernasA","clubMar","torsoA","clubJue","piernasB","clubSab",N]},
+ {tab:"Sem 2",title:"Arranca el club",info:"Semana corrida un día: el lunes fue pádel. Las corridas del club van martes, jueves y sábado; el gimnasio pasa a miércoles, viernes y domingo. El domingo es torso, así llegás con las piernas frescas al lunes 14.",d:[N,"clubMar","piernasA","clubJue","piernasB","clubSab","torsoA"],tags:{0:"Pádel"}},
  {tab:"Sem 3",title:"Carga",info:"Igual que la semana pasada, con un poco más de peso: 4×6 en los principales.",d:["piernasA","clubMar","torsoA","clubJue","piernasB","clubSab",N]},
  {tab:"Sem 4",title:"Navidad",info:"Fondo el jueves 24 a la mañana, viernes 25 libre y el sábado los 300. El domingo 27 viajás.",d:["piernasA","clubMar","torsoA","clubJue",N,"clubSab","viaje"],tags:{3:"Nochebuena",4:"Navidad",6:"Río"}},
  {tab:"Río",title:"Río",info:"Del 27/12 al 2/1: solo correr, y flexiones y abdominales si querés. Es la descarga del bloque: volvés recuperado.",d:["rioTrote",N,"rioArena","rioTrote",N,"viaje",N],tags:{0:"Río",1:"Río",2:"Río",3:"Río",4:"Año nuevo",5:"Vuelta"}},
@@ -382,7 +382,7 @@ const INFO=[
  ["Fuerza y potencia",[["Sentadilla, peso muerto y banca","Suben de 8 repeticiones al 65-70% hasta 4×3 al 87,5% en enero, y después la barra vuela."],["Banca dos veces","Miércoles pesada y viernes con pausa."],["Potencia","Pliometría el lunes, cargada el miércoles, balón medicinal y push press."],["Accesorios","Vuelos, bíceps, tríceps y zona media al final de cada día de gimnasio."]]],
  ["Corridas del club",[["Martes","Resistencia a la velocidad: 600/500/400 al 75%, después 500/400/300 al 80% y al final 500/400 al 85%."],["Jueves","Fondo de 8 km a 5:15/km, después 6 km a 5:00/km. Desde la semana 8, cuestas 10×30 m al 90% y velocidad submáxima."],["Sábado","Intervalos de 300 m: de 10 al 65% hasta 5 al 85%."],["Tus tiempos","Con tu 300 y tu 600 al 100% cargados en Máximos, cada corrida te muestra el tiempo objetivo."]]],
  ["Las fases",[["Arranque y carga · 30/11 al 26/12","6-8 repeticiones en el gimnasio y las primeras semanas del club."],["Río · 27/12 al 2/1","Solo correr, y flexiones y abdominales si querés."],["Fuerza y potencia · 4/1 al 24/1","5×5, 4×4 y 4×3 pesados, con saltos en profundidad."],["Descarga de gimnasio · 25/1 al 31/1","Mitad de las series; las corridas siguen."],["Potencia · 1/2 al 7/2","La barra vuela."],["Puesta a punto · 8/2 al 14/2","Menos volumen para llegar fresco."]]],
- ["Reglas",[["La reserva pone los kilos","Si te sobran más reps de las que pide la semana, subí 2,5-5 kg la próxima."],["Martes de rugby","20 minutos de técnica, antes de la corrida."],["Día torcido","Hacé los 3 primeros ejercicios y la prevención."],["Dolor puntual: cortás","Si no se va en 3-4 días, al kinesiólogo."],["Pádel","Como mucho una vez por semana, mejor el miércoles, nunca antes de un lunes."]]]
+ ["Reglas",[["La reserva pone los kilos","Si te sobran más reps de las que pide la semana, subí 2,5-5 kg la próxima."],["Martes de rugby","15 minutos de técnica, antes de la corrida."],["Día torcido","Hacé los 3 primeros ejercicios y la prevención."],["Dolor puntual: cortás","Si no se va en 3-4 días, al kinesiólogo."],["Pádel","Como mucho una vez por semana, mejor el miércoles, nunca antes de un lunes."]]]
 ];
 /* ---------- GYM: progreso ---------- */
 function liftHistory(lk){
