@@ -239,6 +239,17 @@ const T={
   ...(c>=7?[["Velocidad submáxima (club)","2×5×60 m al 90-95%","Salida lanzada. 90 s entre repeticiones y 10 min entre series."]]:[["Velocidad máxima: vuelos","3 vuelos","20 m de envión y 20 m a fondo. 3 min de pausa."]]),
   ["Bounds + saltos en una pierna",(BOUNDS[w]||"3×20 m")+" + 3×3 c/pierna","Después de los sprints. Apoyo activo, caés quieto."],
   ["Nórdico","2×5","Tercera dosis corta de la semana."]]}},
+ torsoP1:w=>({t:"Torso parte 1",k:"gym",p:"La mitad del torso del martes: los básicos. Podés hacerlo seguido de las piernas o a la tarde.",ex:[
+  ["Press de banca",BEN[w],"En superserie con el remo.",1,"bn"],
+  ["Remo con barra",ROW[w],"Pecho al banco o Pendlay.",1],
+  ["Dominadas",DOM[w],"Con 8 limpias en todas, sumá lastre.",1]]}),
+ torsoP2:w=>({t:"Torso parte 2",k:"gym",p:"La otra mitad del torso del martes. Después del fondo, a la tarde o con una pausa larga.",ex:[GYMWARM,
+  ["Push press",PP[w],"Impulso de piernas, bloqueá arriba.",1,"pp"],
+  ["Face pull",ACC(w)+"15","Codos altos, pausa atrás."],
+  ["Vuelos laterales","3×12-15","La última serie, cerca del fallo.",1],
+  ["Bíceps + tríceps","3×10-12 + 3×10-12","En superserie: curl con barra y tríceps en polea.",1],
+  ["Cuello 4 direcciones",ACC(w)+"12","Con disco en arnés o banda."],
+  ["Zona media","3 vueltas","Rueda abdominal 8, plancha lateral 30 s c/lado y elevación de piernas colgado 10."]]}),
  torso2:w=>({t:"Torso 2 + brazos",k:"gym",p:"Segundo turno: torso y brazos sin tocar las piernas, que ya corrieron a la mañana.",ex:[GYMWARM,
   ["Press inclinado con mancuernas","4×8","1-2 en reserva.",1],
   ["Dominadas supinas o jalón","4×8","",1],
@@ -279,7 +290,7 @@ const N=null;
 const ZMX=["Zona media","3 vueltas","Plancha 45 s, plancha lateral 30 s c/lado y dead bug 10 c/lado."];
 const WEEKS=[
  {tab:"Previa",title:"Arranque",info:"Gym de lunes a jueves con 3 series y 3 reps en reserva, y después cuatro días de corrida: viernes y sábado en Mendoza, domingo suave.",d:["piernasA","torsoA","piernasB","fullB","trote","fartlek","troteDom"],tags:{4:"Mendoza",5:"Mendoza"}},
- {tab:"Sem 1",title:"Arranca el club",info:"Hoy martes doble turno: a la mañana la corrida del club y a la tarde torso. Miércoles piernas, jueves fondo, viernes potencia, sábado los 300 y el domingo libre.",d:[N,["clubMar","torsoA"],"piernasA","clubJue","piernasB","clubSab",N],tags:{0:"Pádel",1:"Doble"}},
+ {tab:"Sem 1",title:"Arranca el club",info:"El torso del martes quedó repartido: los básicos (banca, remo y dominadas) el miércoles con las piernas, y el resto el jueves después del fondo. Viernes potencia, sábado los 300 y domingo libre.",d:[N,"clubMar",["piernasA","torsoP1"],["clubJue","torsoP2"],"piernasB","clubSab",N],tags:{0:"Pádel",2:"Doble",3:"Doble"}},
  {tab:"Sem 2",title:"Primer doble turno",info:"Miércoles y jueves doble turno: el miércoles a la tarde velocidad y pliometría, el jueves a la tarde torso y brazos. El viernes 18, turno simple.",d:["piernasA","clubMar",["torsoA","vel"],["clubJue","torso2"],"piernasB","clubSab",N],tags:{2:"Doble",3:"Doble"}},
  {tab:"Sem 3",title:"Navidad",info:"Turno simple por las fiestas: fondo el jueves 24 a la mañana, viernes 25 libre y el sábado los 300. El domingo 27 viajás.",d:["piernasA","clubMar","torsoA","clubJue",N,"clubSab","viaje"],tags:{3:"Nochebuena",4:"Navidad",6:"Río"}},
  {tab:"Río",title:"Río",info:"Sin gimnasio. Las tres corridas del club, que son lo que importa: martes 500/400/300 al 80%, jueves 31 fondo de 6 km a la mañana y los 300 el domingo 3 cuando volvés. Lunes y miércoles, opcional.",d:["rioTrote","clubMar","rioArena","clubJue",N,"viaje","rioDom"],tags:{0:"Río",1:"Río",2:"Río",3:"Río",4:"Año nuevo",5:"Vuelta"}},
