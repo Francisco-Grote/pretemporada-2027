@@ -174,16 +174,16 @@ const T={
   ...(VUE[w]?[["Velocidad máxima: vuelos",VUE[w],"Después de las aceleraciones: 20 m de envión y 10-20 m a fondo. 3 min de pausa. Si una sale más lenta, cortás."]]:[]),
   ["Pliometría",JMP[w],"Después de los sprints y antes de la sentadilla. Contactos cortos, pausa completa. Si la altura o la distancia baja, cortás."],
   ["Sentadilla trasera",SQ[w],w>=5&&w<=9&&w!==8?"Contraste: 20 s después de cada serie, 1 salto al cajón a fondo.":"",1,"sq"],
-  w>=2?["Peso muerto (trap bar)",DL[w],"Con barra hexagonal; si no hay, peso muerto convencional. Empujá el piso, como en el arranque.",1,"dl"]:["Peso muerto rumano",RDL[w],"Bajando en 3 s, espalda neutra.",1],
+  w>=2?["Peso muerto (trap bar)",DL[w],"Con barra hexagonal; si no hay, peso muerto convencional. Empujá el piso, como en el arranque.",1,"dl"]:["Peso muerto rumano",RDL[w],"Bajando en 3 s, espalda neutra.",1,"rdl"],
   ["Búlgaras",BUL[w]+" c/pierna","Con mancuernas.",1],
   ["Nórdico",NOR[w],"Bajando en 3-5 s; si no aguantás, atajate con las manos."],
   ["Copenhagen",COP[w]+" c/lado","Rodilla apoyada en el banco."],
   ["Zona media","3 vueltas","Rueda abdominal 8, plancha lateral 30 s c/lado y elevación de piernas colgado 10. Sin pausa entre ejercicios."]]}),
  torsoA:w=>({t:"Técnica de carrera + Torso",k:"gym",p:"Día bajo para las piernas: técnica de carrera suave, después empuje y tirón pesados y cuello.",ex:[GYMWARM,
   ["Técnica de carrera","15 min","Antes de las pesas, en una cancha o pasillo: A-march, A-skip, B-skip y wall drill 3×5 c/pierna, y 4 rectas de 60 m al 70% cuidando la postura. Suave: el jueves es el día de velocidad."],
-  ["Cargada colgado",CLE[w],"Técnica primero. Si la barra se pone lenta, cortás.",1],
+  ["Cargada colgado",CLE[w],"Técnica primero. Si la barra se pone lenta, cortás.",1,"cl"],
   ["Press de banca",BEN[w],"En superserie con el remo.",1,"bn"],
-  ["Remo con barra",ROW[w],"Pecho al banco o Pendlay.",1],
+  ["Remo con barra",ROW[w],"Pecho al banco o Pendlay.",1,"row"],
   ["Push press",PP[w],"Impulso de piernas, bloqueá arriba.",1,"pp"],
   ["Dominadas",DOM[w],"Con 8 limpias en todas, sumá lastre.",1],
   ["Face pull",ACC(w)+"15","Codos altos, pausa atrás."],
@@ -198,11 +198,11 @@ const T={
   ["Sentadilla frontal",FR[w],"Codos altos, torso derecho.",1,"fr"],
   ...(w>=1?[["Banca con pausa",BP[w],"1 s de pausa en el pecho y subís explosivo. Segunda dosis de banca de la semana.",1,"bp"]]:[]),
   ["Step-up al cajón",ACC(w)+"6 c/pierna","Rodilla a la altura de la cadera, subís explosivo.",1],
-  ["Hip thrust",HT[w],"Pausa de 2 s arriba: arrancar y empujar en el contacto.",1],
+  ["Hip thrust",HT[w],"Pausa de 2 s arriba: arrancar y empujar en el contacto.",1,"ht"],
   ["Nórdico",NOR[w],"Segunda dosis de la semana."],
   ["Gemelo + sóleo",ACC(w)+"12 + "+ACC(w)+"15","De pie y con rodillas flexionadas: tobillo para acelerar y frenar."],
   ["Cuello 4 direcciones",ACC(w)+"12","Segunda dosis, con disco o banda."],
-  ...(w>=2?[["Peso muerto rumano",(w===8||w===10?"2":"3")+"×8","Liviano, 3 en reserva: cuida los isquios.",1]]:[["Caminata del granjero",ACC(w)+"30 m","Agarre y tronco.",1]]),
+  ...(w>=2?[["Peso muerto rumano",(w===8||w===10?"2":"3")+"×8","Liviano, 3 en reserva: cuida los isquios.",1,"rdlL"]]:[["Caminata del granjero",ACC(w)+"30 m","Agarre y tronco.",1]]),
   ["Vuelos laterales",(w===8||w===10?"2":"3")+"×12-15","La última serie, cerca del fallo.",1],
   ["Curl martillo + tríceps francés",(w===8||w===10?"2":"3")+"×12 + "+(w===8||w===10?"2":"3")+"×10","En superserie.",1],
   ["Zona media","3 vueltas","Rueda abdominal 8, plancha lateral 30 s c/lado y elevación de piernas colgado 10. Sin pausa entre ejercicios."]]}),
@@ -226,7 +226,7 @@ const T={
  troteDom:w=>({t:"Trote de recuperación",k:"run",p:"Después del casamiento: suelto, sin reloj.",ex:[["Trote suave","30 min","A ritmo de charla. Si estás muy cansado, 20 min alcanza."],["Movilidad","10 min","Cadera, isquios y tobillo."]]}),
  troteLun:w=>({t:"Corrida larga",k:"run",p:"Base aeróbica antes de arrancar la semana normal.",ex:[["Entrada en calor","10 min","Trote suave y movilidad."],["Carrera continua","6 km","Ritmo firme pero cómodo: podés decir frases cortas."],["Progresivos","6×80 m","Subiendo hasta el 90%: despiertan las piernas para los tests del martes."]]}),
  fullB:w=>({t:"Cuerpo completo · Potencia y prevención",k:"gym",p:"Liviano y rápido: cerrás los 4 días de gym sin cargar las piernas antes de las corridas.",ex:[GYMWARM,
-  ["Cargada colgado","3×3 técnica","Liviana, buscando que la barra vuele.",1],
+  ["Cargada colgado","3×3 técnica","Liviana, buscando que la barra vuele.",1,"cl"],
   ["Push press","3×6","Impulso de piernas, bloqueá arriba.",1],
   ["Dominadas","3×máx −2","Con buena técnica.",1],
   ["Lanzamientos de balón medicinal","3×5 pecho + 3×5 rotacional c/lado","Contra la pared, a máxima velocidad."],
@@ -242,7 +242,7 @@ const T={
   ["Nórdico","2×5","Tercera dosis corta de la semana."]]}},
  torsoP1:w=>({t:"Torso parte 1",k:"gym",p:"La mitad del torso del martes: los básicos. Podés hacerlo seguido de las piernas o a la tarde.",ex:[
   ["Press de banca",BEN[w],"En superserie con el remo.",1,"bn"],
-  ["Remo con barra",ROW[w],"Pecho al banco o Pendlay.",1],
+  ["Remo con barra",ROW[w],"Pecho al banco o Pendlay.",1,"row"],
   ["Dominadas",DOM[w],"Con 8 limpias en todas, sumá lastre.",1]]}),
  torsoP2:w=>({t:"Torso parte 2",k:"gym",p:"La otra mitad del torso del martes. Después del fondo, a la tarde o con una pausa larga.",ex:[GYMWARM,
   ["Push press",PP[w],"Impulso de piernas, bloqueá arriba.",1,"pp"],
@@ -251,6 +251,7 @@ const T={
   ["Bíceps + tríceps","3×10-12 + 3×10-12","En superserie: curl con barra y tríceps en polea.",1],
   ["Cuello 4 direcciones",ACC(w)+"12","Con disco en arnés o banda."],
   ["Zona media","3 vueltas","Rueda abdominal 8, plancha lateral 30 s c/lado y elevación de piernas colgado 10."]]}),
+ piernasBplus:w=>{const b=T.piernasB(w);const ex=b.ex.slice();const at=ex.findIndex(e=>e[0]==="Banca con pausa")+1;ex.splice(at,0,["Push press",PP[w],"Lo que quedó del jueves. Impulso de piernas, bloqueá arriba.",1,"pp"],["Face pull",ACC(w)+"15","Lo que quedó del jueves. Codos altos, pausa atrás."]);return {...b,t:"Potencia y unilateral + lo del jueves",p:"Sumé el push press y el face pull que quedaron del jueves. Los vuelos, brazos, cuello y zona media ya están en este día.",ex}},
  torso2:w=>({t:"Torso 2 + brazos",k:"gym",p:"Segundo turno: torso y brazos sin tocar las piernas, que ya corrieron a la mañana.",ex:[GYMWARM,
   ["Press inclinado con mancuernas","4×8","1-2 en reserva.",1],
   ["Dominadas supinas o jalón","4×8","",1],
@@ -291,7 +292,7 @@ const N=null;
 const ZMX=["Zona media","3 vueltas","Plancha 45 s, plancha lateral 30 s c/lado y dead bug 10 c/lado."];
 const WEEKS=[
  {tab:"Previa",title:"Arranque",info:"Gym de lunes a jueves con 3 series y 3 reps en reserva, y después cuatro días de corrida: viernes y sábado en Mendoza, domingo suave.",d:["piernasA","torsoA","piernasB","fullB","trote","fartlek","troteDom"],tags:{4:"Mendoza",5:"Mendoza"}},
- {tab:"Sem 1",title:"Arranca el club",info:"El torso del martes quedó repartido: los básicos (banca, remo y dominadas) el miércoles con las piernas, y el resto el jueves después del fondo. Viernes potencia, sábado los 300 y domingo libre.",d:[N,"clubMar",["piernasA","torsoP1"],["clubJue","torsoP2"],"piernasB","clubSab",N],tags:{0:"Pádel",2:"Doble",3:"Doble"}},
+ {tab:"Sem 1",title:"Arranca el club",info:"El miércoles hiciste piernas y torso a la mañana. El jueves solo el fondo: el push press y el face pull pasaron al viernes. Sábado los 300 y domingo libre.",d:[N,"clubMar",["piernasA","torsoP1"],"clubJue","piernasBplus","clubSab",N],tags:{0:"Pádel",2:"Doble"}},
  {tab:"Sem 2",title:"Primer doble turno",info:"Miércoles y jueves doble turno: el miércoles a la tarde velocidad y pliometría, el jueves a la tarde torso y brazos. El viernes 18, turno simple.",d:["piernasA","clubMar",["torsoA","vel"],["clubJue","torso2"],"piernasB","clubSab",N],tags:{2:"Doble",3:"Doble"}},
  {tab:"Sem 3",title:"Navidad",info:"Turno simple por las fiestas: fondo el jueves 24 a la mañana, viernes 25 libre y el sábado los 300. El domingo 27 viajás.",d:["piernasA","clubMar","torsoA","clubJue",N,"clubSab","viaje"],tags:{3:"Nochebuena",4:"Navidad",6:"Río"}},
  {tab:"Río",title:"Río",info:"Sin gimnasio. Las tres corridas del club, que son lo que importa: martes 500/400/300 al 80%, jueves 31 fondo de 6 km a la mañana y los 300 el domingo 3 cuando volvés. Lunes y miércoles, opcional.",d:["rioTrote","clubMar","rioArena","clubJue",N,"viaje","rioDom"],tags:{0:"Río",1:"Río",2:"Río",3:"Río",4:"Año nuevo",5:"Vuelta"}},
@@ -303,9 +304,9 @@ const WEEKS=[
  {tab:"Sem 10",title:"Vuelta",info:"Volvés el lunes 8. Martes activación, miércoles 10 lo que defina el PF y jueves 11 vuelta al entrenamiento.",d:["viaje","activ","pf","vuelta",N,N,N],tags:{0:"Vuelta",3:"Club"}}
 ];
 const DL=["","","4×5","4×5","","4×4","4×4","4×3","2×5","3×3","2×3"],BP=["","3×5","3×5","3×5","","3×5","3×4","3×4","2×5","3×3","2×4"],RH=["","","2×4","3×4","","3×5","4×5","4×6","2×4","4×6","2×5"];
-const PCT={dl:[0,0,75,77.5,0,80,82.5,87.5,70,85,80],bp:[0,70,75,75,0,77.5,80,82.5,65,80,72.5],sq:[65,70,75,77.5,0,80,85,87.5,70,85,75],bn:[65,70,75,77.5,0,80,85,87.5,70,85,75],fr:[65,70,75,77.5,0,80,80,85,70,80,70],pp:[65,70,75,75,0,80,82.5,85,65,80,75]};
-const LIFTS=[["sq","Sentadilla trasera"],["dl","Peso muerto (trap bar o convencional)"],["bn","Press de banca"],["fr","Sentadilla frontal"],["pp","Push press"]];
-const rm=k=>{if(k==="bp")k="bn";const w=parseFloat(String(log["M"+k+"w"]||"").replace(",",".")),r=parseFloat(log["M"+k+"r"]),q=parseFloat(log["M"+k+"q"]||0);return w>0&&r>0?w*(1+(r+(q||0))/30):0};
+const PCT={cl:[60,70,72.5,75,0,77.5,80,82.5,65,80,70],rdl:[65,67.5,70,72.5,0,75,75,75,65,75,65],rdlL:[0,0,60,60,0,62.5,62.5,62.5,55,62.5,55],row:[65,70,72.5,75,0,77.5,80,80,65,80,70],ht:[60,67.5,70,72.5,0,77.5,80,80,65,80,70],dl:[0,0,75,77.5,0,80,82.5,87.5,70,85,80],bp:[0,70,75,75,0,77.5,80,82.5,65,80,72.5],sq:[65,70,75,77.5,0,80,85,87.5,70,85,75],bn:[65,70,75,77.5,0,80,85,87.5,70,85,75],fr:[65,70,75,77.5,0,80,80,85,70,80,70],pp:[65,70,75,75,0,80,82.5,85,65,80,75]};
+const LIFTS=[["sq","Sentadilla trasera"],["dl","Peso muerto (trap bar o convencional)"],["rdl","Peso muerto rumano"],["bn","Press de banca"],["row","Remo con barra"],["fr","Sentadilla frontal"],["pp","Push press"],["cl","Cargada colgado"],["ht","Hip thrust"]];
+const rm=k=>{if(k==="bp")k="bn";if(k==="rdlL")k="rdl";const w=parseFloat(String(log["M"+k+"w"]||"").replace(",",".")),r=parseFloat(log["M"+k+"r"]),q=parseFloat(log["M"+k+"q"]||0);return w>0&&r>0?w*(1+(r+(q||0))/30):0};
 const r25=x=>Math.round(x/2.5)*2.5;
 function loadLine(k,sr,w){const p=PCT[k][w];if(!p)return "";const n=parseInt(sr)||1;const ps=Array.from({length:n},(_,i)=>i===0?p-5:p);const M=rm(k);
  return `<div class="ld">${ps.map(x=>String(x).replace(".",",")+"%").join(" · ")}${M?`<br><b>${ps.map(x=>String(r25(M*x/100)).replace(".",",")).join(" · ")} kg</b>`:` <span class="nt">(cargá tus máximos para ver los kilos)</span>`}</div>`}
@@ -347,12 +348,13 @@ const NAVS={gym:[["hoy","Hoy"],["plan","Plan"],["prog","Progreso"],["aj","Máxim
 
 /* ---------- GYM: día ---------- */
 function setsOf(sr){const n=parseInt(sr);return n>0&&n<9?n:1}
+function lastKg(n,iso){const sl=slug(n.replace(/^Tarde · /,""));let best=null;for(const k in log){const i=k.indexOf("#");if(i!==10)continue;const d=k.slice(0,10),rest=k.slice(11);if(d>=iso||!(rest===sl||rest==="tarde-"+sl))continue;const a=Array.isArray(log[k].kg)?log[k].kg.filter(x=>num(x)>0):[];if(a.length&&(!best||d>best.d))best={d,a}}return best}
 function exHTML(e,j,iso,w){
  if(isSep(e))return `<h2 class="sec" style="font-size:24px;margin:18px 0 4px">${esc(e[0].slice(2))}</h2><p class="nt" style="margin:0 0 10px">${e[2]||""}</p>`;
  const [n,sr,nt,kg,lk]=e,k=key(iso,j,n),v=log[k]||{};const kgs=Array.isArray(v.kg)?v.kg:(v.kg?[v.kg]:[]);
  let sets="";
- if(kg){const n2=setsOf(sr),p=lk&&PCT[lk]?PCT[lk][w]:0,M=lk?rm(lk):0;
-  sets=`<div class="sets">${Array.from({length:n2},(_,i)=>{const ph=p&&M?fmtN(r25(M*(i===0?p-5:p)/100)):"kg";return `<label>Serie ${i+1}<input class="in" inputmode="decimal" placeholder="${ph}" data-set="${k}|${i}" value="${esc(kgs[i]||"")}" aria-label="${esc(n)} serie ${i+1} kg"></label>`}).join("")}</div>`}
+ if(kg){const n2=setsOf(sr),p=lk&&PCT[lk]?PCT[lk][w]:0,M=lk?rm(lk):0,L=p&&M?null:lastKg(n,iso);
+  sets=`<div class="sets">${Array.from({length:n2},(_,i)=>{const ph=p&&M?fmtN(r25(M*(i===0?p-5:p)/100)):(L?esc(L.a[Math.min(i,L.a.length-1)]):"kg");return `<label>Serie ${i+1}<input class="in" inputmode="decimal" placeholder="${ph}" data-set="${k}|${i}" value="${esc(kgs[i]||"")}" aria-label="${esc(n)} serie ${i+1} kg"></label>`}).join("")}</div>`}
  return `<div class="ex${v.c?" ok":""}"><label class="ck"><input type="checkbox" data-k="${k}" ${v.c?"checked":""} aria-label="Hecho: ${esc(n)}"></label><div><div class="nm">${n}</div><div class="sr">${sr||""}</div>${lk?loadLine(lk,sr,w):""}${nt?`<div class="nt">${nt}</div>`:""}${sets}</div></div>`;
 }
 function testHTML(td){
