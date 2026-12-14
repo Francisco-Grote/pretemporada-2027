@@ -310,7 +310,25 @@ const rm=k=>{if(k==="bp")k="bn";if(k==="rdlL")k="rdl";const w=parseFloat(String(
 const r25=x=>Math.round(x/2.5)*2.5;
 function loadLine(k,sr,w){const p=PCT[k][w];if(!p)return "";const n=parseInt(sr)||1;const ps=Array.from({length:n},(_,i)=>i===0?p-5:p);const M=rm(k);
  return `<div class="ld">${ps.map(x=>String(x).replace(".",",")+"%").join(" · ")}${M?`<br><b>${ps.map(x=>String(r25(M*x/100)).replace(".",",")).join(" · ")} kg</b>`:` <span class="nt">(cargá tus máximos para ver los kilos)</span>`}</div>`}
-const sessionOf=(w,i)=>{const k=WEEKS[w].d[i];if(!k)return null;if(k==="viaje")return{viaje:true};if(Array.isArray(k)){const a=T[k[0]](w),b=T[k[1]](w);return {t:a.t+" · "+b.t,k:a.k,p:"Doble turno. Mañana: "+a.t+". Tarde: "+b.t+".",ex:[...a.ex,["— Turno tarde: "+b.t,"",b.p],...b.ex.map(e=>["Tarde · "+e[0],...e.slice(1)])]}}return T[k](w)};
+/* Modo lumbar: cambia los ejercicios que cargan la columna por otros que dan el mismo estímulo sin carga axial. */
+const LUMBAR={
+ "Sentadilla trasera":(e)=>["Búlgaras pesadas",e[1]+" c/pierna","Reemplaza a la sentadilla. Con mancuernas, torso derecho. Si duele, cortás.",1],
+ "Sentadilla frontal":(e)=>["Prensa o step-up alto",e[1],"Prensa si hay; si no, step-up a un cajón alto con mancuernas. Sin dolor.",1],
+ "Peso muerto (trap bar)":(e)=>["Curl femoral en camilla",e[1].replace(/×\d+/,"×8"),"Reemplaza al peso muerto. Bajada lenta, 3 s.",1],
+ "Peso muerto rumano":(e)=>["Curl femoral en camilla",e[1],"Reemplaza al rumano. Bajada lenta, 3 s.",1],
+ "Cargada colgado":(e)=>["Lanzamiento de balón medicinal hacia arriba","4×3","Reemplaza a la cargada: explosivo de piernas, sin barra en la espalda."],
+ "Push press":(e)=>["Press con mancuernas sentado",e[1],"Con respaldo, sin arquear la espalda.",1],
+ "Remo con barra":(e)=>["Remo con pecho apoyado",e[1],"En banco inclinado o máquina: la espalda baja no trabaja.",1],
+ "Caminata del granjero":(e)=>["Pallof press","3×10 c/lado","Tronco sin carga en la columna."],
+ "Hip thrust":(e)=>["Hip thrust (o puente de glúteo)",e[1],"Si duele con barra, puente de glúteo a una pierna sin peso.",1],
+ "Zona media":(e)=>["Zona media sin dolor","3 vueltas","Dead bug 10 c/lado, plancha lateral 30 s y bird-dog 8 c/lado. Nada de rueda ni elevaciones colgado."],
+ "Búlgaras":(e)=>["Estocadas caminando",e[1],"Con mancuernas, torso derecho.",1],
+ "Step-up al cajón":(e)=>["Estocada atrás con mancuernas",e[1],"Paso largo atrás, rodilla cerca del piso.",1],
+ "Pliometría":(e)=>[e[0],e[1],(e[2]||"")+" Si sentís la lumbar al caer, cortás.",...e.slice(3)]
+};
+const lumbarize=s=>{if(!s||s.viaje||!log._lumbar)return s;return {...s,ex:s.ex.map(e=>{const base=e[0].replace(/^Tarde · /,""),f=LUMBAR[base];if(!f)return e;const r=f(e);return e[0].startsWith("Tarde · ")?["Tarde · "+r[0],...r.slice(1)]:r})}};
+const sessionOf0=(w,i)=>{const k=WEEKS[w].d[i];if(!k)return null;if(k==="viaje")return{viaje:true};if(Array.isArray(k)){const a=T[k[0]](w),b=T[k[1]](w);return {t:a.t+" · "+b.t,k:a.k,p:"Doble turno. Mañana: "+a.t+". Tarde: "+b.t+".",ex:[...a.ex,["— Turno tarde: "+b.t,"",b.p],...b.ex.map(e=>["Tarde · "+e[0],...e.slice(1)])]}}return T[k](w)};
+const sessionOf=(w,i)=>lumbarize(sessionOf0(w,i));
 const isSep=e=>String(e[0]).startsWith("— ");
 const slug=n=>String(n).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-");
 const key=(iso,j,n)=>n!=null?iso+"#"+slug(n):iso+"#"+j;
@@ -364,6 +382,7 @@ function drawHoy(){
  const iso=st.date,{w,i}=posOf(iso),W=WEEKS[w],s=sessionOf(w,i),td=TESTDAYS[iso];
  let h=`<div class="daybar"><button class="ib" data-go="-1" aria-label="Día anterior">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><div class="ttl"><b>${iso===TODAY?"Hoy · ":""}${fmtDate(iso)}</b><small>${W.tab} · ${W.title}</small></div><button class="ib" data-go="1" aria-label="Día siguiente">${svg('<path d="M9 5l7 7-7 7"/>')}</button></div>`;
  if(iso!==clampIso(TODAY))h+=`<p style="text-align:center;margin:-4px 0 12px"><button class="chip" data-today>Volver a hoy</button></p>`;
+ if(log._lumbar)h+=`<div class="banner" style="background:var(--field);color:#2a1d00"><b>MODO LUMBAR</b><span>Sentadilla, peso muerto, cargada y remo con barra están cambiados por ejercicios sin carga en la columna. <button class="chip" data-lumbar style="margin-top:6px">Volver a lo normal</button></span></div>`;
  if(NATIVE&&(!hc.st||!hc.st.available||!hc.st.anyGranted))h+=`<div class="card"><h3>Conectá tu reloj</h3>${hcHTML(iso)}</div>`;
  if(td)h+=`<div class="banner"><b>DÍA DE TEST</b><span>${td.t}. Anotá los resultados abajo: quedan guardados en tu celu.</span></div>`;
  if(!s){h+=`<div class="libre"><b>Día libre</b>Descansá. Dormí bien y comé la proteína igual.</div>`+watchHTML(iso,null,w)}
@@ -466,7 +485,7 @@ function calcHTML(){const t3=toS(log.Tt3a),t6=toS(log.Tt6a);
  const p3=t3/300,p6=t6/600,tt=d=>(p3+(p6-p3)*(d-300)/300)*d,P=[65,70,75,80,85];
  return `<div class="scroll"><table><thead><tr><th>Dist.</th>${P.map(x=>`<th>${x}%</th>`).join("")}</tr></thead><tbody>${[300,400,500,600].map(d=>`<tr><td><b>${d}</b></td>${P.map(x=>`<td>${fmtT(tt(d)/(x/100))}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="nt">Los 400 y 500 se estiman entre tu 300 y tu 600.</p>`}
 function drawAj(){
- let h=`<div class="card"><h3>Tus máximos</h3><p class="nt">En la última serie de cada ejercicio de tu primera semana, anotá peso, reps y cuántas te quedaban. Con eso se estima tu máximo y la app te sugiere los kilos de cada serie. Recalculalo en la semana 6.</p><div class="scroll"><table><thead><tr><th>Ejercicio</th><th>Kg</th><th>Reps</th><th>Reserva</th><th>Máx.</th></tr></thead><tbody>${LIFTS.map(([k,n])=>`<tr><td>${n.replace(" (trap bar o convencional)","")}</td><td><input class="in" style="width:62px" inputmode="decimal" data-m="M${k}w" value="${esc(log["M"+k+"w"]||"")}" aria-label="Peso ${n}"></td><td><input class="in" style="width:48px" inputmode="numeric" data-m="M${k}r" value="${esc(log["M"+k+"r"]||"")}" aria-label="Reps ${n}"></td><td><input class="in" style="width:48px" inputmode="numeric" data-m="M${k}q" value="${esc(log["M"+k+"q"]||"")}" aria-label="Reserva ${n}"></td><td id="o${k}"><b>${rm(k)?fmtN(r25(rm(k))):"—"}</b></td></tr>`).join("")}</tbody></table></div></div>`;
+ let h=`<div class="card"><h3>Dolor lumbar</h3><p class="nt">Cambia en todo el plan la sentadilla, el peso muerto, la cargada, el push press y el remo con barra por ejercicios que no cargan la columna. Lo apagás cuando se te pase.</p><p><button class="btn${log._lumbar?"":" ghost"}" data-lumbar>${log._lumbar?"Modo lumbar: activado":"Activar modo lumbar"}</button></p></div><div class="card"><h3>Tus máximos</h3><p class="nt">En la última serie de cada ejercicio de tu primera semana, anotá peso, reps y cuántas te quedaban. Con eso se estima tu máximo y la app te sugiere los kilos de cada serie. Recalculalo en la semana 6.</p><div class="scroll"><table><thead><tr><th>Ejercicio</th><th>Kg</th><th>Reps</th><th>Reserva</th><th>Máx.</th></tr></thead><tbody>${LIFTS.map(([k,n])=>`<tr><td>${n.replace(" (trap bar o convencional)","")}</td><td><input class="in" style="width:62px" inputmode="decimal" data-m="M${k}w" value="${esc(log["M"+k+"w"]||"")}" aria-label="Peso ${n}"></td><td><input class="in" style="width:48px" inputmode="numeric" data-m="M${k}r" value="${esc(log["M"+k+"r"]||"")}" aria-label="Reps ${n}"></td><td><input class="in" style="width:48px" inputmode="numeric" data-m="M${k}q" value="${esc(log["M"+k+"q"]||"")}" aria-label="Reserva ${n}"></td><td id="o${k}"><b>${rm(k)?fmtN(r25(rm(k))):"—"}</b></td></tr>`).join("")}</tbody></table></div></div>`;
  h+=`<div class="card"><h3>Tu 100% de carrera</h3><p class="nt">El club calcula los tiempos de las series con tu mejor 300 y tu mejor 600 (al 100%). Si los tenés, cargalos acá (m:ss) y cada corrida te muestra el tiempo que tenés que hacer.</p><div class="sets"><label>300 m al 100%<input class="in" style="width:86px" data-t="t3a" value="${esc(log.Tt3a||"")}" aria-label="300 m al 100%"></label><label>600 m al 100%<input class="in" style="width:86px" data-t="t6a" value="${esc(log.Tt6a||"")}" aria-label="600 m al 100%"></label></div></div>`;
  h+=`<div class="card"><h3>Tus tiempos objetivo</h3><div id="calc">${calcHTML()}</div></div>`;
  h+=`<div class="card"><h3>Respaldo</h3><p class="nt">Todo se guarda en este celular, en este navegador. Si borrás los datos de Chrome se pierde: cada tanto copiá el respaldo y pegalo en una nota o mandátelo por WhatsApp.</p><p><button class="btn" data-backup>Copiar respaldo</button></p><textarea id="restore" placeholder="Pegá acá un respaldo para recuperarlo" aria-label="Pegar respaldo"></textarea><p><button class="btn ghost" data-restore>Recuperar respaldo</button></p></div>`;
@@ -534,6 +553,7 @@ document.addEventListener("click",e=>{
  if(e.target.closest("[data-today]")){st.date=clampIso(TODAY);draw();return}
  const d=e.target.closest("[data-day]");if(d){st.date=d.dataset.day;st.view="hoy";saveUi();draw();scrollTo(0,0);return}
  const hb=e.target.closest("[data-hc]");if(hb){(async()=>{if(hb.dataset.hc==="perm"){try{hc.st=await HB.requestHealthPermissions()}catch(x){toast(String(x&&x.message||x))}if(hc.st&&hc.st.anyGranted){redrawKeep();await hcSync(lastDays(7),false)}}else{hc.busy=true;redrawKeep();hc.busy=false;await hcSync([st.date],true)}redrawKeep()})();return}
+ if(e.target.closest("[data-lumbar]")){log._lumbar=!log._lumbar;saveLog();toast(log._lumbar?"Modo lumbar activado":"Volviste a lo normal");redrawKeep();return}
  const c=e.target.closest("[data-cnt]");if(c){const [k,n]=c.dataset.cnt.split("|"),o=log["N"+st.date]||{};o[k]=Math.max(0,(o[k]||0)+ +n);log["N"+st.date]=o;saveLog();redrawKeep();return}
  if(e.target.closest("[data-backup]")){const txt=JSON.stringify(log);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Respaldo copiado")).catch(()=>{$("restore").value=txt;$("restore").select();toast("Copiá el texto del cuadro")});return}
  if(e.target.closest("[data-restore]")){try{const o=JSON.parse($("restore").value);if(o&&typeof o==="object"){log=o;saveLog();toast("Respaldo recuperado");draw()}}catch(x){toast("Ese texto no es un respaldo válido")}return}
