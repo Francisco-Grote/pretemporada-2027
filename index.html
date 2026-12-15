@@ -460,9 +460,47 @@ function liftHistory(lk){
   s.ex.forEach((e,j)=>{if(e[4]!==lk)return;const v=log[key(iso,j,e[0])];const a=(Array.isArray(v?.kg)?v.kg:[]).map(num).filter(x=>x>0);if(a.length)out.push({iso,sr:e[1],max:Math.max(...a),all:a})})}
  return out;
 }
+/* ---------- análisis automático ---------- */
+function exHistory(){const out={};const today=clampIso(TODAY);
+ for(let w=0;w<NW;w++)for(let i=0;i<7;i++){const ss=sessionOf(w,i);if(!ss||ss.viaje)continue;const iso=isoOf(dayDate(w,i));if(iso>today)continue;
+  ss.ex.forEach((e,j)=>{if(isSep(e)||!e[3])return;const v=log[key(iso,j,e[0])];const a=(Array.isArray(v?.kg)?v.kg:[]).map(num).filter(x=>x>0);if(!a.length)return;
+   const base=e[0].replace(/^Tarde · /,"");const reps=(String(e[1]).match(/×(\d+)/)||[])[1];const p=e[4]&&PCT[e[4]]?PCT[e[4]][w]:0,M=e[4]?rm(e[4]):0;
+   (out[base]=out[base]||[]).push({iso,w,a,best:Math.max(...a),reps:reps?+reps:0,sug:p&&M?r25(M*p/100):0})})}
+ return out}
+function runsOf(minM){return Object.entries(log).filter(([k])=>/^X20/.test(k)).flatMap(([k,a])=>(a||[]).filter(x=>(x.type===56||x.type===57)&&x.m>=minM).map(x=>({iso:k.slice(1),...x}))).sort((a,b)=>a.iso<b.iso?-1:1)}
+function analysisHTML(){const H=exHistory(),up=[],adj=[],warn=[];
+ for(const [n,L] of Object.entries(H)){const f=L[0],l=L[L.length-1];
+  if(L.length>=2&&l.best>f.best){const pc=Math.round((l.best/f.best-1)*100);up.push(`<b>${esc(n)}</b>: de ${fmtN(f.best)} a ${fmtN(l.best)} kg (+${pc}%)`)}
+  if(L.length>=2&&l.best<f.best*0.9)warn.push(`<b>${esc(n)}</b> bajó de ${fmtN(f.best)} a ${fmtN(l.best)} kg. Si fue por dolor, bien hecho; si no, volvé al peso anterior.`);
+  if(l.sug){if(Math.min(...l.a)>=l.sug*1.03)adj.push(`<b>${esc(n)}</b>: hiciste ${fmtN(l.best)} kg y la app sugería ${fmtN(l.sug)}. Te sobra: subí 2,5-5 kg o actualizá tu máximo.`);
+   else if(l.best<l.sug*0.9)adj.push(`<b>${esc(n)}</b>: usaste ${fmtN(l.best)} kg y la app sugería ${fmtN(l.sug)}. Si te costó, tu máximo cargado está alto: bajalo un 5-10% en Máximos.`)}
+  else if(L.length>=2&&L.slice(-2).every(x=>x.best===l.best))adj.push(`<b>${esc(n)}</b>: ${fmtN(l.best)} kg dos veces seguidas. Si te sobraron 3 o más repeticiones, subí 2,5 kg la próxima.`)}
+ let h=`<div class="card"><h3>Tu análisis</h3><p class="nt">Se actualiza solo con lo que anotás y con el reloj.</p>`;
+ h+=up.length?`<div class="meal"><b>Dónde mejoraste</b>${up.map(x=>`<p>${x}</p>`).join("")}</div>`:`<div class="meal"><b>Dónde mejoraste</b><p class="nt">Con dos sesiones del mismo ejercicio ya aparece acá.</p></div>`;
+ if(adj.length)h+=`<div class="meal"><b>Ajustes de peso</b>${adj.map(x=>`<p>${x}</p>`).join("")}</div>`;
+ if(warn.length)h+=`<div class="meal"><b>Para revisar</b>${warn.map(x=>`<p>${x}</p>`).join("")}</div>`;
+ // corridas: fondo
+ const F=runsOf(5000);
+ if(F.length){const pace=x=>x.min/(x.m/1000);const l=F[F.length-1],lp=pace(l);const {w}=posOf(clampIso(l.iso));const J=JUEC(Math.max(1,w))||{pace:"5:15"};const tp=+J.pace.split(":")[0]+ +J.pace.split(":")[1]/60;
+  let t=`Último fondo: ${fmtN((l.m/1000).toFixed(1))} km a ${mmss(lp)}/km${l.hr?`, pulso promedio ${Math.round(l.hr)}`:""}. Objetivo del club: ${J.pace}/km.`;
+  const gap=Math.round((lp-tp)*60);
+  t+=gap>0?` Te faltan ${gap} s por km.`:` Lo cumpliste.`;
+  if(F.length>=2){const x0=fromIso(F[0].iso),xs=F.map(r=>(fromIso(r.iso)-x0)/6048e5),ys=F.map(r=>pace(r)*60);const n=xs.length,mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;let sxy=0,sxx=0;xs.forEach((x,i)=>{sxy+=(x-mx)*(ys[i]-my);sxx+=(x-mx)**2});const slope=sxx?sxy/sxx:0;
+   if(slope<-1&&gap>0){const wk=Math.ceil(gap/-slope);const d=fromIso(l.iso);d.setDate(d.getDate()+wk*7);t+=` Vas mejorando ${Math.round(-slope)} s por km cada semana: a este ritmo llegás al objetivo en unas ${wk} semanas (cerca del ${d.getDate()}/${d.getMonth()+1}).`}
+   else if(slope>=-1)t+=` Todavía no se ve mejora entre fondos: priorizá salir más lento y parejo.`}
+  else t+=` Con 2 o 3 fondos más, la app calcula en cuánto tiempo llegás al objetivo.`;
+  if(l.hr&&l.hm&&l.hr>=0.88*Math.max(...F.map(r=>r.hm||0)))t+=` Fuiste con el pulso muy alto para un fondo: salí más lento los primeros 2 km y vas a terminar mejor.`;
+  h+=`<div class="meal"><b>Corridas</b><p>${t}</p></div>`}
+ const t3=parseT(log.Tt3a),t6=parseT(log.Tt6a);if(t3>0)h+=`<div class="meal"><b>Tus 100%</b><p>300 m en ${fmtTT(t3)}${t6>0?` y 600 m en ${fmtTT(t6)}`:""}. Con eso se calculan tus tiempos de los martes y sábados.</p></div>`;
+ // sueño y proteína
+ const last7=lastDays(7),sl=last7.map(d=>num(log["S"+d])).filter(x=>x>=3),pr=lastDays(14).map(d=>(log["N"+d]||{}).p).filter(x=>x>0);
+ if(sl.length){const a=sl.reduce((p,q)=>p+q)/sl.length;h+=`<div class="meal"><b>Sueño</b><p>Promedio de los últimos días: ${fmtN(a.toFixed(1))} h.${a<7?" Por debajo de 7 h te cuesta recuperar entre dobles turnos.":" Bien."}</p></div>`}
+ if(!pr.length)h+=`<div class="meal"><b>Proteína</b><p class="nt">No cargaste comidas en las últimas dos semanas. Con unos días cargados en Nutrición, acá ves si llegás.</p></div>`;
+ if(pr.length){const a=pr.reduce((p,q)=>p+q)/pr.length;h+=`<div class="meal"><b>Proteína</b><p>Promedio ${fmtN(a.toFixed(1))} porciones por día de 8, en los días que cargaste.${a<7?" Es lo que más te puede estar frenando: sumá una porción en el desayuno y otra antes de dormir.":" Bien."}</p></div>`}
+ return h+`</div>`}
 function drawProg(){
  const names={sq:"Sentadilla trasera",dl:"Peso muerto",bn:"Press de banca",bp:"Banca con pausa",fr:"Sentadilla frontal",pp:"Push press"};
- let h=`<h2 class="sec" style="margin-top:4px">Tus cargas</h2><p class="nt">Se llena solo con los kilos que anotás en cada serie. La barra es la serie más pesada de ese día.</p>`;
+ let h=analysisHTML()+`<h2 class="sec" style="margin-top:4px">Tus cargas</h2><p class="nt">Se llena solo con los kilos que anotás en cada serie. La barra es la serie más pesada de ese día.</p>`;
  let any=false;
  for(const lk of Object.keys(names)){const H=liftHistory(lk);if(!H.length)continue;any=true;const top=Math.max(...H.map(x=>x.max));
   h+=`<div class="card lift"><h3>${names[lk]}</h3><div class="big">${fmtN(top)} kg</div><div class="nt" style="margin-bottom:8px">Mejor serie</div>${H.map(x=>`<div class="row"><span>${fromIso(x.iso).getDate()}/${fromIso(x.iso).getMonth()+1}</span><i style="width:${x.max/top*100}%"></i><span style="text-align:right">${fmtN(x.max)} kg</span></div>`).join("")}</div>`}
