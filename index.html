@@ -312,17 +312,17 @@ function loadLine(k,sr,w){const p=PCT[k][w];if(!p)return "";const n=parseInt(sr)
  return `<div class="ld">${ps.map(x=>String(x).replace(".",",")+"%").join(" · ")}${M?`<br><b>${ps.map(x=>String(r25(M*x/100)).replace(".",",")).join(" · ")} kg</b>`:` <span class="nt">(cargá tus máximos para ver los kilos)</span>`}</div>`}
 /* Modo lumbar: cambia los ejercicios que cargan la columna por otros que dan el mismo estímulo sin carga axial. */
 const LUMBAR={
- "Sentadilla trasera":(e)=>["Búlgaras pesadas",e[1]+" c/pierna","Reemplaza a la sentadilla. Con mancuernas, torso derecho. Si duele, cortás.",1],
+ "Sentadilla trasera":(e)=>["Sillón de cuádriceps",e[1].replace(/×\d+/,"×10"),"Reemplaza a la sentadilla. Pesado: subida rápida, bajada en 3 s, 1 s arriba apretando.",1],
  "Sentadilla frontal":(e)=>["Sillón de cuádriceps",e[1].replace(/×\d+/,"×10"),"Reemplaza a la frontal. Subida rápida, bajada en 3 s, 1 s arriba apretando.",1],
  "Peso muerto (trap bar)":(e)=>["Curl femoral en camilla",e[1].replace(/×\d+/,"×8"),"Reemplaza al peso muerto. Bajada lenta, 3 s.",1],
  "Peso muerto rumano":(e)=>["Curl femoral en camilla",e[1],"Reemplaza al rumano. Bajada lenta, 3 s.",1],
  "Cargada colgado":(e)=>["Lanzamiento de balón medicinal hacia arriba","4×3","Reemplaza a la cargada: explosivo de piernas, sin barra en la espalda."],
  "Push press":(e)=>["Press con mancuernas sentado",e[1],"Con respaldo, sin arquear la espalda.",1],
- "Remo con barra":(e)=>["Remo con pecho apoyado",e[1],"En banco inclinado o máquina: la espalda baja no trabaja.",1],
+ "Remo con barra":(e)=>["Remo sentado en dorsalera",e[1],"Reemplaza al remo con barra. Pecho alto, tirás con los codos y la espalda baja no se mueve.",1],
  "Caminata del granjero":(e)=>["Pallof press","3×10 c/lado","Tronco sin carga en la columna."],
  "Hip thrust":(e)=>["Hip thrust (o puente de glúteo)",e[1],"Si duele con barra, puente de glúteo a una pierna sin peso.",1],
  "Zona media":(e)=>["Zona media sin dolor","3 vueltas","Dead bug 10 c/lado, plancha lateral 30 s y bird-dog 8 c/lado. Nada de rueda ni elevaciones colgado."],
- "Búlgaras":(e)=>["Estocadas caminando",e[1],"Con mancuernas, torso derecho.",1],
+ "Búlgaras":(e)=>["Búlgaras",e[1],"Con mancuernas, torso derecho. Si molesta la lumbar, estocadas caminando.",1],
  "Pliometría":(e)=>[e[0],e[1],(e[2]||"")+" Si sentís la lumbar al caer, cortás.",...e.slice(3)]
 };
 const lumbarize=s=>{if(!s||s.viaje||!log._lumbar)return s;return {...s,ex:s.ex.map(e=>{const base=e[0].replace(/^Tarde · /,""),f=LUMBAR[base];if(!f)return e;const r=f(e);return e[0].startsWith("Tarde · ")?["Tarde · "+r[0],...r.slice(1)]:r})}};
@@ -336,6 +336,7 @@ const dayDone=(w,i)=>{const s=sessionOf(w,i);if(!s||s.viaje)return false;const i
 /* ---------- estado ---------- */
 const $=id=>document.getElementById(id);
 const saveLog=()=>store.set("pre27-log",log);
+if(log._lumbar===undefined){log._lumbar=true;store.set("pre27-log",log)}
 /* Los registros viejos se guardaban por posición del ejercicio; ahora por nombre, así sumar un ejercicio no corre nada. */
 if(!log._v2){for(let w=0;w<WEEKS.length;w++)for(let i=0;i<7;i++){const ss=sessionOf(w,i);if(!ss||ss.viaje)continue;const d=isoOf(dayDate(w,i));
  ss.ex.forEach((e,j)=>{const o=log[d+"#"+j];if(o&&!log[key(d,j,e[0])]){log[key(d,j,e[0])]=o;delete log[d+"#"+j]}})}
