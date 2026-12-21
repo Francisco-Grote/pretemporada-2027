@@ -3,121 +3,124 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f4d2f">
+<meta name="theme-color" content="#1e3a8a">
 <title>Pretemporada 2027</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a coach's training card in your pocket — direct, physical, no fluff.
-   IDEA: the laminated club training sheet turned into a phone app: chalk on pitch green.
-   PICTURE: today's session as the hero card, with per-set kilos, and a green calendar of the whole cycle.
-   COLOUR and TYPE: deep pitch green dominant, chalk white support, sharp red accent; Barlow Condensed + Inter.
-   LAYOUT: top bar with GYM / NUTRICIÓN switch, one view at a time, bottom tab bar like a native app. */
+/* VOICE: a pro athlete's training app — clean, fast, confident.
+   IDEA: a modern sports-tech dashboard (like a team's performance app) in your pocket.
+   PICTURE: today's session as a glowing blue hero card with per-set kilos; a crisp blue calendar of the whole cycle.
+   COLOUR and TYPE: deep electric blue to cyan gradients, ink-navy dark mode, white cards; Plus Jakarta Sans.
+   LAYOUT: gradient top bar with GYM / NUTRICIÓN switch, one view at a time, floating bottom tab bar. */
 :root{color-scheme:light dark;
---bg:light-dark(#f4f6f1,#0b1a12);--ink:light-dark(#10201a,#eef2ea);
---pitch:light-dark(#0f4d2f,#0f3d26);--chalk:#f4f6ef;--muted:light-dark(#5a6b62,#9fb2a6);
---card:light-dark(#ffffff,#122a1d);--line:light-dark(#dfe5dc,#21402f);--soft:light-dark(#e9efe6,#183424);
---red:#e5383b;--run:light-dark(#2b7bb9,#5aa7e0);--field:#e9b949;--acc:light-dark(#0f4d2f,#9fd3b2)}
+--bg:light-dark(#f2f5fb,#060b18);--ink:light-dark(#0b1324,#e6edff);
+--pitch:light-dark(#1d4ed8,#1e40af);--grad:linear-gradient(135deg,#1e3a8a 0%,#2563eb 55%,#06b6d4 100%);
+--chalk:#ffffff;--muted:light-dark(#5b6780,#93a3c6);
+--card:light-dark(#ffffff,#0e1730);--line:light-dark(#e2e8f4,#1d2a4a);--soft:light-dark(#eaf1ff,#13204a);
+--red:light-dark(#2563eb,#60a5fa);--run:#6366f1;--field:#06b6d4;--warn:#f59e0b;--acc:light-dark(#1d4ed8,#93c5fd);
+--shadow:light-dark(0 6px 24px rgba(30,58,138,.08),0 6px 24px rgba(0,0,0,.35));
+--disp:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--disp);overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:var(--disp);font-weight:800;line-height:1.1;margin:0;letter-spacing:-.02em}
 button{font:inherit;color:inherit}
-.top{position:sticky;top:0;z-index:10;background:var(--pitch);color:var(--chalk);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.top h1{font-size:24px}
-.seg{display:flex;background:rgba(255,255,255,.14);border-radius:22px;padding:3px}
-.seg button{border:0;background:none;color:var(--chalk);min-height:38px;padding:0 14px;border-radius:19px;font:800 16px "Barlow Condensed",sans-serif;letter-spacing:.02em;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--chalk);color:#0f3d26}
+.top{position:sticky;top:0;z-index:10;background:var(--grad);color:var(--chalk);padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 20px rgba(30,58,138,.25)}
+.top h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;background:rgba(255,255,255,.16);border-radius:22px;padding:3px;backdrop-filter:blur(8px)}
+.seg button{border:0;background:none;color:var(--chalk);min-height:36px;padding:0 14px;border-radius:19px;font:700 13px var(--disp);letter-spacing:.04em;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#1d4ed8}
 .view{max-width:760px;margin:0 auto;padding:16px}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding-bottom:env(safe-area-inset-bottom)}
-.nav button{border:0;background:none;min-height:60px;display:grid;place-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;padding:6px 0}
-.nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.nav button[aria-current=true]{color:var(--red)}
-button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.daybar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:10;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;box-shadow:var(--shadow);max-width:736px;margin:0 auto}
+.nav button{border:0;background:none;min-height:60px;display:grid;place-items:center;gap:2px;font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer;padding:6px 0;border-radius:18px}
+.nav button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-current=true]{color:var(--red);background:var(--soft)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--field);outline-offset:2px}
+.daybar{display:flex;align-items:center;gap:8px;margin-bottom:14px}
 .daybar .ttl{flex:1;text-align:center}
-.daybar .ttl b{display:block;font:800 22px/1.1 "Barlow Condensed",sans-serif}
-.daybar .ttl small{color:var(--muted);font-size:13px}
-.ib{width:44px;height:44px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}
+.daybar .ttl b{display:block;font:800 20px/1.15 var(--disp);letter-spacing:-.01em;text-transform:capitalize}
+.daybar .ttl small{color:var(--muted);font-size:13px;font-weight:600}
+.ib{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:var(--shadow)}
 .ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.chip{border:1.5px solid var(--line);background:var(--card);border-radius:20px;min-height:36px;padding:0 12px;font-size:14px;font-weight:600;cursor:pointer}
-.banner{background:var(--red);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
-.banner b{font:800 26px/1 "Barlow Condensed",sans-serif;display:block;letter-spacing:.02em}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;min-height:36px;padding:0 14px;font-size:13.5px;font-weight:700;cursor:pointer;color:var(--acc)}
+.banner{background:var(--grad);color:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.banner b{font:800 15px/1.2 var(--disp);display:block;letter-spacing:.06em;margin-bottom:4px}
 .banner span{font-size:14px;opacity:.95}
-.hero{background:var(--pitch);color:var(--chalk);border-radius:16px;padding:16px;margin-bottom:12px}
-.hero .k{font-size:13px;font-weight:600;opacity:.85}
-.hero h2{font-size:32px;margin:2px 0 6px}
-.hero p{margin:0;font-size:15px;opacity:.9}
-.hero .meta{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
-.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;flex:1;min-width:120px}
-.bar span{display:block;height:100%;background:var(--red);transition:width .3s}
-.rpe{width:96px;font:16px Inter,sans-serif;padding:8px;border-radius:10px;border:0;text-align:center;background:var(--chalk);color:#0f3d26}.rpe::placeholder{color:#5a6b62}
-.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px 8px;margin-bottom:8px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 6px}
-.ex.ok{opacity:.6}.ex.ok .nm{text-decoration:line-through}
+.hero{background:var(--grad);color:var(--chalk);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 10px 30px rgba(37,99,235,.3);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero .k{font-size:12px;font-weight:700;opacity:.85;letter-spacing:.06em;text-transform:uppercase}
+.hero h2{font-size:28px;margin:4px 0 6px}
+.hero p{margin:0;font-size:14.5px;opacity:.92}
+.hero .meta{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap;position:relative;z-index:1}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden;flex:1;min-width:120px}
+.bar span{display:block;height:100%;background:#fff;transition:width .3s;border-radius:4px}
+.rpe{width:96px;font:600 15px var(--disp);padding:9px;border-radius:12px;border:0;text-align:center;background:rgba(255,255,255,.95);color:#1e3a8a}.rpe::placeholder{color:#6b7a99}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 12px 12px 8px;margin-bottom:10px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 6px;box-shadow:var(--shadow)}
+.ex.ok{opacity:.55}.ex.ok .nm{text-decoration:line-through}
 .ck{width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
 .ck input{width:24px;height:24px;accent-color:var(--red);cursor:pointer}
-.nm{font-weight:600;font-size:16px;line-height:1.25;padding-top:2px}
-.sr{font:800 20px/1.15 "Barlow Condensed",sans-serif;color:var(--acc)}
-.ld{font-size:14px;line-height:1.35;font-variant-numeric:tabular-nums;color:var(--muted)}.ld b{color:var(--red)}
-.nt{color:var(--muted);font-size:13.5px;line-height:1.4}
-.sets{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.sets label{display:grid;gap:2px;font-size:11.5px;color:var(--muted);text-align:center}
-.in{width:68px;font:16px Inter,sans-serif;padding:8px 6px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
-.libre{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:28px 18px;text-align:center;color:var(--muted)}
-.libre b{display:block;font:800 28px "Barlow Condensed",sans-serif;color:var(--ink);margin-bottom:4px}
-.cal{display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr));gap:3px;background:var(--pitch);padding:10px;border-radius:16px;color:var(--chalk)}
-.cal .wl{font-size:11px;font-weight:600;opacity:.8;display:flex;align-items:center}
-.cal .hd{font-size:11px;text-align:center;opacity:.75}
-.d{border:0;border-radius:6px;padding:5px 1px;text-align:center;background:rgba(255,255,255,.1);color:inherit;font-size:11px;line-height:1.1;position:relative;min-height:40px;cursor:pointer}
-.d b{display:block;font:800 16px/1 "Barlow Condensed",sans-serif}
-.d.gym{background:var(--chalk);color:#0f3d26}.d.campo{background:var(--field);color:#2a1d00}.d.run{background:var(--run);color:#fff}
-.d.viaje{background:transparent;outline:1.5px dashed rgba(255,255,255,.55);outline-offset:-2px}
-.d.today{box-shadow:0 0 0 3px var(--red)}
-.d.test::before{content:"T";position:absolute;top:2px;left:3px;font:800 10px Inter,sans-serif;color:var(--red)}
-.d.done::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--red)}
-.legend{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 18px;font-size:12.5px;color:var(--muted)}
-.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c);border:1px solid var(--line)}
-h2.sec{font-size:28px;margin:22px 0 10px}
-.wk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
-.wk b{font:800 19px "Barlow Condensed",sans-serif}
+.nm{font-weight:700;font-size:15.5px;line-height:1.3;padding-top:2px}
+.sr{font:800 18px/1.25 var(--disp);color:var(--acc);letter-spacing:-.01em}
+.ld{font-size:13.5px;line-height:1.4;font-variant-numeric:tabular-nums;color:var(--muted)}.ld b{color:var(--red)}
+.nt{color:var(--muted);font-size:13.5px;line-height:1.45}
+.sets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sets label{display:grid;gap:3px;font-size:11px;font-weight:600;color:var(--muted);text-align:center}
+.in{width:68px;font:600 16px var(--disp);padding:9px 6px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
+.in:focus{border-color:var(--red)}
+.libre{background:var(--card);border:1px dashed var(--line);border-radius:22px;padding:30px 18px;text-align:center;color:var(--muted)}
+.libre b{display:block;font:800 24px var(--disp);color:var(--ink);margin-bottom:4px}
+.cal{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr));gap:4px;background:var(--grad);padding:12px;border-radius:22px;color:var(--chalk);box-shadow:0 10px 30px rgba(37,99,235,.25)}
+.cal .wl{font-size:10.5px;font-weight:700;opacity:.85;display:flex;align-items:center}
+.cal .hd{font-size:11px;font-weight:700;text-align:center;opacity:.8}
+.d{border:0;border-radius:10px;padding:6px 1px;text-align:center;background:rgba(255,255,255,.12);color:inherit;font:700 12px/1.1 var(--disp);position:relative;min-height:40px;cursor:pointer}
+.d b{display:block;font:800 10px/1 var(--disp);text-transform:uppercase;opacity:.8}
+.d.gym{background:#fff;color:#1d4ed8}.d.campo{background:#a5f3fc;color:#083344}.d.run{background:#c7d2fe;color:#312e81}
+.d.viaje{background:transparent;outline:1.5px dashed rgba(255,255,255,.6);outline-offset:-2px}
+.d.today{box-shadow:0 0 0 3px #fbbf24}
+.d.done::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#10b981}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 18px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:5px;vertical-align:-1px;background:var(--c);border:1px solid var(--line)}
+h2.sec{font-size:22px;margin:24px 0 10px}
+.wk{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 15px;margin-bottom:8px}
+.wk b{font:800 16px var(--disp)}
 .wk p{margin:4px 0 0;font-size:14px;color:var(--muted)}
-details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
-summary{padding:14px;font:800 19px "Barlow Condensed",sans-serif;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+details{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:8px}
+summary{padding:14px 16px;font:800 16px var(--disp);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:50px}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font:600 22px Inter,sans-serif;color:var(--red)}
+summary::after{content:"+";font:600 22px var(--disp);color:var(--red)}
 details[open] summary::after{content:"–"}
-.dl{padding:0 14px 14px;display:grid;gap:10px;font-size:14.5px}
-.dl b{display:block;font-size:15px}
+.dl{padding:0 16px 16px;display:grid;gap:10px;font-size:14.5px}
+.dl b{display:block;font-size:14.5px}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-thead th{font:800 15px "Barlow Condensed",sans-serif;color:var(--muted)}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+thead th{font:700 12px var(--disp);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .scroll{overflow-x:auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
-.card h3{font-size:22px;margin-bottom:6px}
-.big{font:800 40px/1 "Barlow Condensed",sans-serif;color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card h3{font-size:18px;margin-bottom:8px}
+.big{font:800 38px/1 var(--disp);color:var(--acc);letter-spacing:-.03em}
 .lift{margin-bottom:12px}
 .lift .row{display:grid;grid-template-columns:62px minmax(0,1fr) 64px;align-items:center;gap:8px;font-size:13.5px;padding:3px 0}
-.lift .row i{display:block;height:10px;border-radius:5px;background:var(--red)}
-.btn{border:0;border-radius:22px;min-height:44px;padding:0 18px;font-weight:600;background:var(--pitch);color:var(--chalk);cursor:pointer}
-.btn.ghost{background:none;border:1.5px solid var(--line);color:var(--ink)}
-textarea{width:100%;min-height:90px;font:14px/1.4 ui-monospace,monospace;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
-.cnt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.lift .row i{display:block;height:10px;border-radius:5px;background:var(--grad)}
+.btn{border:0;border-radius:14px;min-height:46px;padding:0 18px;font-weight:700;background:var(--grad);color:#fff;cursor:pointer;box-shadow:0 6px 16px rgba(37,99,235,.25)}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--acc);box-shadow:none}
+textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,monospace;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.cnt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .cnt:last-child{border-bottom:0}
-.cnt .lbl b{display:block;font-size:15.5px}.cnt .lbl small{color:var(--muted);font-size:13px}
+.cnt .lbl b{display:block;font-size:15px}.cnt .lbl small{color:var(--muted);font-size:13px}
 .step{display:flex;align-items:center;gap:6px}
-.step button{width:44px;height:44px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);font-size:22px;font-weight:600;cursor:pointer}
-.step span{min-width:58px;text-align:center;font:800 20px "Barlow Condensed",sans-serif}
-.pips{display:flex;gap:3px;margin-top:5px}.pips i{width:12px;height:6px;border-radius:3px;background:var(--line)}.pips i.on{background:var(--red)}
-.meal{padding:10px 0;border-bottom:1px solid var(--line)}.meal:last-child{border-bottom:0}
-.meal b{font:800 18px "Barlow Condensed",sans-serif}.meal p{margin:2px 0 0;font-size:14.5px}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px;background:var(--soft);color:var(--acc);margin-right:4px}
-.foods{display:grid;gap:4px;font-size:14.5px}
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
+.step button{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--acc);font-size:22px;font-weight:700;cursor:pointer}
+.pips{display:flex;gap:3px;margin-top:6px;flex-wrap:wrap}.pips i{width:12px;height:6px;border-radius:3px;background:var(--line)}.pips i.on{background:var(--red)}
+.meal{padding:11px 0;border-bottom:1px solid var(--line)}.meal:last-child{border-bottom:0}
+.meal b{font:800 15px var(--disp)}.meal p{margin:3px 0 0;font-size:14.5px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:12px;background:var(--soft);color:var(--acc);margin-right:4px}
+.foods{display:grid;gap:5px;font-size:14.5px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.bar span,.toast{transition:none}}
 </style>
@@ -294,9 +297,9 @@ const WEEKS=[
  {tab:"Previa",title:"Arranque",info:"Gym de lunes a jueves con 3 series y 3 reps en reserva, y después cuatro días de corrida: viernes y sábado en Mendoza, domingo suave.",d:["piernasA","torsoA","piernasB","fullB","trote","fartlek","troteDom"],tags:{4:"Mendoza",5:"Mendoza"}},
  {tab:"Sem 1",title:"Arranca el club",info:"El miércoles hiciste piernas y torso a la mañana. El jueves solo el fondo: el push press y el face pull pasaron al viernes. Sábado los 300 y domingo libre.",d:[N,"clubMar",["piernasA","torsoP1"],"clubJue","piernasBplus","clubSab",N],tags:{0:"Pádel",2:"Doble"}},
  {tab:"Sem 2",title:"Primer doble turno",info:"Miércoles y jueves doble turno: el miércoles a la tarde velocidad y pliometría, el jueves a la tarde torso y brazos. El viernes 18, turno simple.",d:["piernasA","clubMar",["torsoA","vel"],["clubJue","torso2"],"piernasB","clubSab",N],tags:{2:"Doble",3:"Doble"}},
- {tab:"Sem 3",title:"Navidad",info:"Turno simple por las fiestas: fondo el jueves 24 a la mañana, viernes 25 libre y el sábado los 300. El domingo 27 viajás.",d:["piernasA","clubMar","torsoA","clubJue",N,"clubSab","viaje"],tags:{3:"Nochebuena",4:"Navidad",6:"Río"}},
- {tab:"Río",title:"Río",info:"Sin gimnasio. Las tres corridas del club, que son lo que importa: martes 500/400/300 al 80%, jueves 31 fondo de 6 km a la mañana y los 300 el domingo 3 cuando volvés. Lunes y miércoles, opcional.",d:["rioTrote","clubMar","rioArena","clubJue",N,"viaje","rioDom"],tags:{0:"Río",1:"Río",2:"Río",3:"Río",4:"Año nuevo",5:"Vuelta"}},
- {tab:"Sem 5",title:"Fuerza y potencia",info:"5×5 pesado. Jueves y viernes doble turno: jueves a la tarde torso y brazos, viernes a la mañana velocidad y a la tarde potencia.",d:["piernasA","clubMar","torsoA",["clubJue","torso2"],["vel","piernasB"],"clubSab",N],tags:{3:"Doble",4:"Doble"}},
+ {tab:"Sem 3",title:"Navidad",info:"Como jueves y viernes son las fiestas, los dobles turnos pasan a martes y miércoles: martes a la tarde potencia y piernas (con máquinas), miércoles a la tarde velocidad. Si el sacro molesta en los saltos, hacé solo las aceleraciones. Jueves 24 fondo a la mañana, viernes libre, sábado los 300.",d:["piernasA",["clubMar","piernasB"],["torsoA","vel"],"clubJue",N,"clubSab","viaje"],tags:{1:"Doble",2:"Doble",3:"Nochebuena",4:"Navidad",6:"Río"}},
+ {tab:"Río",title:"Descanso",info:"Semana de descanso total por la inflamación del sacro: sin gimnasio y sin corridas. Caminar y movilidad suave sí. Si el 4/1 sigue doliendo, consultá antes de volver a cargar.",d:[N,N,N,N,N,"viaje",N],tags:{0:"Río",1:"Río",2:"Río",3:"Río",4:"Año nuevo",5:"Vuelta"}},
+ {tab:"Sem 5",title:"Fuerza y potencia",info:"Volvés de una semana parado: esta semana usá un 10% menos de lo que sugiere la app. 5×5 pesado. Jueves y viernes doble turno: jueves a la tarde torso y brazos, viernes a la mañana velocidad y a la tarde potencia.",d:["piernasA","clubMar","torsoA",["clubJue","torso2"],["vel","piernasB"],"clubSab",N],tags:{3:"Doble",4:"Doble"}},
  {tab:"Sem 6",title:"Fuerza y potencia +",info:"4×4 pesado. Mismos dobles turnos de jueves y viernes. Arrancan las cuestas del club, si podés ir.",d:["piernasA","clubMar","torsoA",["clubJue","torso2"],["vel","piernasB"],"clubSab",N],tags:{3:"Doble",4:"Doble"}},
  {tab:"Sem 7",title:"Pico antes de México",info:"La semana más pesada: 4×3. Jueves doble turno; el viernes 22 viajás y el sábado hacés los 300 en México.",d:["piernasA","clubMar","torsoA",["clubJue","torso2"],"viaje","clubSab",N],tags:{3:"Doble",4:"México",5:"México",6:"México"}},
  {tab:"Sem 8",title:"México · descarga",info:"Gimnasio alquilado: las mismas sesiones de siempre, con la mitad de las series para absorber el pico y el viaje. Corridas del club con el GPS del reloj.",d:["piernasA","clubMar","torsoA","clubJue","piernasB","clubSab",N],tags:{0:"México",1:"México",2:"México",3:"México",4:"México",5:"México",6:"México"}},
@@ -383,7 +386,7 @@ function drawHoy(){
  const iso=st.date,{w,i}=posOf(iso),W=WEEKS[w],s=sessionOf(w,i),td=TESTDAYS[iso];
  let h=`<div class="daybar"><button class="ib" data-go="-1" aria-label="Día anterior">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><div class="ttl"><b>${iso===TODAY?"Hoy · ":""}${fmtDate(iso)}</b><small>${W.tab} · ${W.title}</small></div><button class="ib" data-go="1" aria-label="Día siguiente">${svg('<path d="M9 5l7 7-7 7"/>')}</button></div>`;
  if(iso!==clampIso(TODAY))h+=`<p style="text-align:center;margin:-4px 0 12px"><button class="chip" data-today>Volver a hoy</button></p>`;
- if(log._lumbar&&iso<=LUMBAR_END)h+=`<div class="banner" style="background:var(--field);color:#2a1d00"><b>MODO LUMBAR</b><span>Hasta el domingo 27/12, sentadilla, peso muerto, cargada y remo con barra están cambiados por ejercicios sin carga en la columna. Después de Río vuelve todo a lo normal. <button class="chip" data-lumbar style="margin-top:6px">Volver a lo normal</button></span></div>`;
+ if(log._lumbar&&iso<=LUMBAR_END)h+=`<div class="banner" style="background:var(--warn);color:#1f1300"><b>MODO LUMBAR</b><span>Hasta el 27/12: ejercicios sin carga en la columna. <button class="chip" data-lumbar style="margin-top:6px">Volver a lo normal</button></span></div>`;
  if(NATIVE&&(!hc.st||!hc.st.available||!hc.st.anyGranted))h+=`<div class="card"><h3>Conectá tu reloj</h3>${hcHTML(iso)}</div>`;
  if(td)h+=`<div class="banner"><b>DÍA DE TEST</b><span>${td.t}. Anotá los resultados abajo: quedan guardados en tu celu.</span></div>`;
  if(!s){h+=`<div class="libre"><b>Día libre</b>Descansá. Dormí bien y comé la proteína igual.</div>`+watchHTML(iso,null,w)}
@@ -444,7 +447,7 @@ function drawPlan(){
  for(let w=0;w<NW;w++){c+=`<span class="wl">${WEEKS[w].tab.replace("Sem ","S")}</span>`;
   for(let i=0;i<7;i++){const d=dayDate(w,i),iso=isoOf(d),s=sessionOf(w,i),cls=!s?"":s.viaje?"viaje":s.k;
    c+=`<button class="d ${cls}${iso===TODAY?" today":""}${TESTDAYS[iso]?" test":""}${dayDone(w,i)?" done":""}" data-day="${iso}" aria-label="${fmtDate(iso)}${s&&!s.viaje?": "+esc(s.t):""}">${d.getDate()}${d.getDate()===1||(w===0&&i===0)?`<b style="font-size:11px">${["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][d.getMonth()]}</b>`:""}</button>`}}
- c+=`</div><div class="legend"><span style="--c:#f4f6ef">Gimnasio</span><span style="--c:#e9b949">Campo</span><span style="--c:#5aa7e0">Correr</span><span style="--c:transparent">Libre o viaje</span><span style="--c:#e5383b">T = test</span></div><p class="nt" style="margin-top:-8px">Tocá un día para verlo completo.</p>`;
+ c+=`</div><div class="legend"><span style="--c:#ffffff">Gimnasio</span><span style="--c:#a5f3fc">Campo</span><span style="--c:#c7d2fe">Correr</span><span style="--c:transparent">Libre o viaje</span></div><p class="nt" style="margin-top:-8px">Tocá un día para verlo completo.</p>`;
  c+=`<h2 class="sec">Semana por semana</h2>`+WEEKS.map((W,w)=>`<div class="wk"><b>${W.tab} · ${W.title}</b> <span class="nt">desde el ${dayDate(w,0).getDate()}/${dayDate(w,0).getMonth()+1}</span><p>${W.info}</p></div>`).join("");
  c+=`<h2 class="sec">Por qué está armado así</h2>`+INFO.map(([t,items])=>`<details><summary>${t}</summary><div class="dl">${items.map(([b,x])=>`<div><b>${b}</b>${x}</div>`).join("")}</div></details>`).join("");
  $("view").innerHTML=c;
@@ -453,7 +456,7 @@ const INFO=[
  ["Velocidad y aceleración",[["Lunes","Salidas en caída (desde enero, arrastre con compañero), aceleraciones, vuelos a velocidad máxima y pliometría, antes de las pesas y con las piernas frescas."],["Miércoles","Técnica de carrera suave antes del gimnasio."],["Viernes a la mañana (doble turno)","Segunda sesión de velocidad y pliometría. Desde enero entran las cuestas y la velocidad submáxima del club."],["Pausa completa","2 a 3 min entre sprints. Si cortás las pausas, entrenás resistencia y no velocidad."]]],
  ["Fuerza y potencia",[["Sentadilla, peso muerto y banca","Suben de 8 repeticiones al 65-70% hasta 4×3 al 87,5% en enero, y después la barra vuela."],["Banca dos veces","Miércoles pesada y viernes con pausa."],["Potencia","Pliometría el lunes, cargada el miércoles, balón medicinal y push press."],["Accesorios","Vuelos, bíceps, tríceps y zona media al final de cada día de gimnasio."]]],
  ["Corridas del club",[["Martes","Resistencia a la velocidad: 600/500/400 al 75%, después 500/400/300 al 80% y al final 500/400 al 85%."],["Jueves","Fondo: 8 km a 5:15/km, después 6 km a 5:00/km y al final 5 km a 4:45/km."],["Sábado","Intervalos de 300 m: de 10 al 65% hasta 5 al 85%."],["Tus tiempos","Con tu 300 y tu 600 al 100% cargados en Máximos, cada corrida te muestra el tiempo objetivo."]]],
- ["Las fases",[["Arranque · 7/12 al 26/12","8-6 repeticiones, las primeras semanas del club y el primer doble turno."],["Río · 27/12 al 3/1","Sin gimnasio; las tres corridas del club."],["Fuerza y potencia · 4/1 al 21/1","5×5, 4×4 y 4×3 pesados, con dobles turnos jueves y viernes."],["México · 22/1 al 8/2","Gimnasio alquilado: primero descarga, después potencia. Corridas del club."],["Vuelta · 9/2 al 11/2","Activación, trabajo con el PF y vuelta al club."]]],
+ ["Las fases",[["Arranque · 7/12 al 26/12","8-6 repeticiones, las primeras semanas del club y el primer doble turno."],["Río · 27/12 al 3/1","Descanso total por el sacro."],["Fuerza y potencia · 4/1 al 21/1","5×5, 4×4 y 4×3 pesados, con dobles turnos jueves y viernes."],["México · 22/1 al 8/2","Gimnasio alquilado: primero descarga, después potencia. Corridas del club."],["Vuelta · 9/2 al 11/2","Activación, trabajo con el PF y vuelta al club."]]],
  ["Reglas",[["La reserva pone los kilos","Si te sobran más reps de las que pide la semana, subí 2,5-5 kg la próxima."],["Martes de rugby","15 minutos de técnica, antes de la corrida."],["Día torcido","Hacé los 3 primeros ejercicios y la prevención."],["Dolor puntual: cortás","Si no se va en 3-4 días, al kinesiólogo."],["Pádel","Como mucho una vez por semana, mejor el miércoles, nunca antes de un lunes."]]]
 ];
 /* ---------- GYM: progreso ---------- */
@@ -548,7 +551,7 @@ function drawNutHoy(){
  const cnt=log["N"+iso]||{};
  let h=`<div class="daybar"><button class="ib" data-go="-1" aria-label="Día anterior">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><div class="ttl"><b>${iso===TODAY?"Hoy · ":""}${fmtDate(iso)}</b><small>${s&&!s.viaje?esc(s.t):"Sin entrenamiento"}</small></div><button class="ib" data-go="1" aria-label="Día siguiente">${svg('<path d="M9 5l7 7-7 7"/>')}</button></div>`;
  if(iso>="2026-12-27"&&iso<="2027-01-02")h+=`<div class="banner" style="background:var(--run)"><b>RÍO</b><span>Vacaciones: proteína en cada comida, mucha agua por el calor y disfrutá. No hace falta contar porciones.</span></div>`;
- if(NOTES[iso])h+=`<div class="banner" style="background:var(--field);color:#2a1d00"><span>${NOTES[iso]}</span></div>`;
+ if(NOTES[iso])h+=`<div class="banner" style="background:var(--warn);color:#1f1300"><span>${NOTES[iso]}</span></div>`;
  h+=`<div class="hero"><div class="k">${D.n} · ${D.kcal} kcal</div><h2>${D.p} proteína · ${D.c} carbos</h2><p>${D.why} Sumá ${D.v} de verduras y ${D.g} de grasa. Agua: 3-4 litros${t==="fuerte"?", más en los días de campo":""}.</p></div>`;
  h+=`<div class="card"><h3>Lo que llevás hoy</h3>${PORC.map(([k,n,ex])=>{const x=cnt[k]||0,goal=D[k];return `<div class="cnt"><div class="lbl"><b>${n}</b><small>${x} de ${goal}</small><div class="pips">${Array.from({length:goal},(_,q)=>`<i class="${q<x?"on":""}"></i>`).join("")}</div></div><div class="step"><button data-cnt="${k}|-1" aria-label="Restar ${n}">−</button><button data-cnt="${k}|1" aria-label="Sumar ${n}">+</button></div></div>`}).join("")}</div>`;
  h+=`<div class="card"><h3>Cómo repartirlo</h3>${mealsFor(t,iso).map(([a,b])=>`<div class="meal"><b>${a}</b><p>${b}</p></div>`).join("")}<p class="nt" style="margin-top:8px">Vos armás las comidas: mirá las porciones en la Guía.</p></div>`;

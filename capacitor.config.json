@@ -2,5 +2,5 @@
   "appId": "ar.franciscogrote.pretemporada",
   "appName": "Pretemporada",
   "webDir": "www",
-  "android": { "backgroundColor": "#0f4d2f" }
+  "android": { "backgroundColor": "#1e3a8a" }
 }
