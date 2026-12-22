@@ -324,6 +324,10 @@ const T={
  rioTrote:w=>({t:"Río · Trote suave (opcional)",k:"run",p:"Opcional: trote suave y, si tenés ganas, flexiones y abdominales.",ex:[["Trote suave","30-40 min","Por la rambla, a ritmo de charla."],["Flexiones","3×15","Opcional."],["Abdominales","3×20","Opcional: crunch, plancha o elevación de piernas."]]}),
  rioArena:w=>({t:"Río · Piques en la arena (opcional)",k:"run",p:"Opcional, para no perder la chispa. Corto y a disfrutar.",ex:[["Trote suave","10 min","Entrada en calor."],["Piques en arena","6×20 m","Al 90%, caminando de vuelta."],["Flexiones","3×15","Opcional."],["Abdominales","3×20","Opcional."]]})
 };
+/* Trabajo opcional del club después de la corrida (martes y jueves), desde la semana 3. */
+const OPTX={clubMar:w=>[["— Opcional del club","","Después de la corrida, si te dan las piernas. Dosis a validar con el PF."],["Press inclinado 45°",ACC(w)+"10","Con barra o mancuernas.",1],["Trapecios",ACC(w)+"12","Encogimientos con mancuernas, sin balancear.",1],["Hombros",ACC(w)+"10","Press con mancuernas sentado, con respaldo.",1],["Bíceps",ACC(w)+"10-12","",1]],
+ clubJue:w=>[["— Opcional del club","","Después del fondo, si te dan las piernas. Dosis a validar con el PF."],["Banco con impulso",ACC(w)+"5","Press de banca explosivo: bajada controlada y subida lo más rápido posible.",1],["Tríceps",ACC(w)+"10-12","En polea.",1],["Abdominales","3 vueltas","Dead bug 10 c/lado, plancha lateral 30 s y crunch en polea 12."]]};
+["clubMar","clubJue"].forEach(k=>{const f=T[k];T[k]=w=>{const s=f(w);return s&&w>=3?{...s,ex:[...s.ex,...OPTX[k](w)]}:s}});
 /* Semana: 7 días, lunes a domingo */
 const N=null;
 const ZMX=["Zona media","3 vueltas","Plancha 45 s, plancha lateral 30 s c/lado y dead bug 10 c/lado."];
